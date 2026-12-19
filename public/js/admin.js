@@ -106,7 +106,49 @@ pdfInput.addEventListener("change", () => {
 
   showMessage("");
 });
+// إضافة كتاب جديد
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
+  const formData = new FormData(form);
+
+  submitButton.disabled = true;
+  submitButton.textContent = "جارٍ نشر الكتاب...";
+  showMessage("جارٍ رفع الكتاب والغلاف...");
+
+  try {
+    const response = await fetch("/api/books", {
+      method: "POST",
+      body: formData,
+      credentials: "same-origin"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "تعذر نشر الكتاب.");
+    }
+
+    showMessage("تم نشر الكتاب بنجاح.", true);
+
+    form.reset();
+
+    previewContainer.hidden = true;
+
+    if (previewURL) {
+      URL.revokeObjectURL(previewURL);
+      previewURL = null;
+    }
+
+    await loadAdminBooks();
+
+  } catch (error) {
+    showMessage(error.message);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "إضافة الكتاب إلى المكتبة";
+  }
+});
 // تحميل الكتب
 async function loadAdminBooks() {
   try {
