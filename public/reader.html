@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10271c">
+  <title>قارئ الكتب | مكتبة خديجة</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .reader-page {
+      min-height: 100vh;
+      background: var(--cream);
+    }
+
+    .reader-header {
+      background: var(--green);
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .reader-header h1 {
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .reader-back {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .reader-content {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    .reader-book-info {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .reader-book-info h2 {
+      color: var(--green);
+    }
+
+    .pdf-container {
+      width: 100%;
+      height: 80vh;
+      min-height: 500px;
+      background: #ddd;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .pdf-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: white;
+    }
+
+    .reader-error {
+      text-align: center;
+      padding: 30px;
+      color: #a33;
+    }
+
+    @media (max-width: 600px) {
+      .reader-content {
+        margin: 18px auto;
+      }
+
+      .pdf-container {
+        height: 75vh;
+        min-height: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body class="reader-page">
+
+  <header class="reader-header">
+    <h1>مكتبة خديجة</h1>
+    <a href="index.html" class="reader-back">العودة إلى المكتبة ←</a>
+  </header>
+
+  <main class="reader-content">
+
+    <section class="reader-book-info">
+      <h2 id="reader-title">قارئ الكتب</h2>
+      <p id="reader-author"></p>
+    </section>
+
+    <div class="pdf-container" id="pdf-container">
+      <p class="reader-error">جارٍ تحميل الكتاب...</p>
+    </div>
+
+  </main>
+<script src="js/reader.js"></script>
+</body>
+</html>

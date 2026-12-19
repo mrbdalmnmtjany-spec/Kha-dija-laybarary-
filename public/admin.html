@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة مكتبة خديجة</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <header class="admin-header">
+    <h1>مكتبة خديجة</h1>
+    <p>لوحة إدارة المكتبة</p>
+    <a href="index.html">العودة إلى المكتبة</a>
+  </header>
+
+  <main class="admin-container">
+
+    <section class="admin-welcome">
+      <h2>مرحباً خديجة</h2>
+      <p>أضيفي مؤلفاتك ونظّمي مكتبتك الأدبية.</p>
+    </section>
+
+    <section class="admin-stats">
+      <div class="admin-stat-card">
+        <h3>إجمالي الكتب</h3>
+        <p id="total-books">0</p>
+      </div>
+    </section>
+<section class="admin-section" id="edit-book-section" hidden>
+
+  <h2>تعديل بيانات الكتاب</h2>
+
+  <form id="edit-book-form" enctype="multipart/form-data">
+
+    <input type="hidden" id="edit-book-id">
+
+    <label for="edit-title">عنوان الكتاب</label>
+    <input id="edit-title" name="title" type="text" required>
+
+    <label for="edit-author">اسم المؤلف</label>
+    <input id="edit-author" name="author" type="text" required>
+
+    <label for="edit-category">التصنيف</label>
+    <input id="edit-category" name="category" type="text" required>
+
+    <label for="edit-description">وصف الكتاب</label>
+    <textarea id="edit-description" name="description" rows="4"></textarea>
+
+    <div class="file-upload-group">
+      <label for="edit-pdf">استبدال ملف PDF (اختياري)</label>
+      <input id="edit-pdf" name="pdf" type="file" accept=".pdf,application/pdf">
+    </div>
+
+    <div class="file-upload-group">
+      <label for="edit-cover">استبدال الغلاف (اختياري)</label>
+      <input id="edit-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <button type="submit" id="edit-book-button">
+      حفظ التعديلات
+    </button>
+
+    <button type="button" id="cancel-edit-button">
+      إلغاء
+    </button>
+
+    <p id="edit-message" role="status"></p>
+
+  </form>
+
+</section>
+    <section class="admin-section">
+
+      <h2>إضافة كتاب جديد</h2>
+
+      <form id="add-book-form" enctype="multipart/form-data">
+
+        <label for="book-title">عنوان الكتاب</label>
+        <input
+          id="book-title"
+          name="title"
+          type="text"
+          placeholder="عنوان الكتاب"
+          required
+        >
+
+        <label for="book-author">اسم المؤلف</label>
+        <input
+          id="book-author"
+          name="author"
+          type="text"
+          placeholder="اسم المؤلف"
+          required
+        >
+
+        <label for="book-category">التصنيف</label>
+        <input
+          id="book-category"
+          name="category"
+          type="text"
+          placeholder="مثلاً: روايات، شعر، خواطر"
+          required
+        >
+
+        <label for="book-description">وصف الكتاب</label>
+        <textarea
+          id="book-description"
+          name="description"
+          rows="4"
+          placeholder="نبذة مختصرة عن الكتاب..."
+        ></textarea>
+
+        <div class="file-upload-group">
+
+          <label for="book-pdf">ملف الكتاب PDF</label>
+
+          <input
+            id="book-pdf"
+            name="pdf"
+            type="file"
+            accept=".pdf,application/pdf"
+            required
+          >
+
+          <small>ملف PDF بحد أقصى 30 ميجابايت.</small>
+
+        </div>
+
+        <div class="file-upload-group">
+
+          <label for="book-cover">غلاف الكتاب</label>
+
+          <input
+            id="book-cover"
+            name="cover"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
+
+          <small>JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت.</small>
+
+          <div id="cover-preview-container" hidden>
+            <p>معاينة الغلاف:</p>
+            <img
+              id="cover-preview"
+              alt="معاينة غلاف الكتاب"
+            >
+          </div>
+
+        </div>
+
+        <button type="submit" id="add-book-button">
+          إضافة الكتاب إلى المكتبة
+        </button>
+
+        <p id="admin-message" role="status"></p>
+
+      </form>
+
+    </section>
+
+    <section class="admin-section">
+
+      <h2>الكتب الموجودة</h2>
+
+      <div id="admin-books-container"></div>
+
+    </section>
+
+  </main>
+
+  <script src="js/admin.js"></script>
+
+</body>
+</html>

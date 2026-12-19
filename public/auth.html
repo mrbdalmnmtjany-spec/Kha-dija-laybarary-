@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>مكتبة خديجة | الدخول</title>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="auth-page">
+
+    <div class="book-scene">
+
+      <div class="book-spread">
+
+        <!-- الصفحة اليسرى -->
+        <section class="book-page book-left">
+
+          <div class="book-decoration">❧</div>
+
+          <h1>مكتبة خديجة</h1>
+
+          <div class="book-line"></div>
+
+          <p class="book-quote">
+            لكل كتاب حكاية،
+            <br>
+            ولكل حكاية مكان.
+          </p>
+
+          <div class="book-bottom">
+            KHA DIJA LIBRARY
+          </div>
+
+        </section>
+
+        <!-- الصفحة اليمنى -->
+        <section class="book-page book-right">
+
+          <div class="book-form-content">
+
+            <h2>مرحباً بك</h2>
+
+            <div class="auth-tabs">
+
+              <button id="login-tab" class="active">
+                تسجيل الدخول
+              </button>
+
+              <button id="register-tab">
+                إنشاء حساب
+              </button>
+
+            </div>
+
+            <form id="login-form">
+
+              <h3>افتح صفحات المعرفة</h3>
+
+              <input
+                type="text"
+                id="login-username"
+                placeholder="اسم المستخدم"
+                required
+              >
+
+              <input
+                type="password"
+                id="login-password"
+                placeholder="كلمة المرور"
+                required
+              >
+
+              <button type="submit">
+                دخول إلى المكتبة
+              </button>
+
+            </form>
+
+            <form id="register-form" hidden>
+
+              <h3>ابدأ حكايتك معنا</h3>
+
+              <input
+                type="text"
+                id="register-username"
+                placeholder="اختر اسم المستخدم"
+                minlength="3"
+                maxlength="30"
+                required
+              >
+
+              <input
+                type="password"
+                id="register-password"
+                placeholder="اختر كلمة المرور"
+                minlength="8"
+                required
+              >
+
+              <button type="submit">
+                إنشاء الحساب
+              </button>
+
+            </form>
+
+            <p id="auth-message"></p>
+
+            <a href="index.html">
+              العودة إلى المكتبة
+            </a>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="js/auth.js"></script>
+
+</body>
+</html>
