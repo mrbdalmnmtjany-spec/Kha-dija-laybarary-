@@ -3,6 +3,12 @@
   const openButton = document.getElementById("birthday-open");
   const letter = document.getElementById("birthday-letter");
   const closeButton = document.getElementById("birthday-letter-close");
+  const occasionOpen = document.getElementById("occasion-open");
+  // The celebration banner appears on December 21; the occasion archive stays available all year.
+  const today = new Date();
+  const isBirthday = today.getMonth() === 11 && today.getDate() === 21;
+  const banner = document.querySelector(".birthday-banner");
+  if (banner && !isBirthday) banner.hidden = true;
   if (!openButton || !letter || !closeButton) return;
   let previousFocus = null;
 
@@ -37,6 +43,7 @@
   }
 
   openButton.addEventListener("click", openLetter);
+  if (occasionOpen) occasionOpen.addEventListener("click", openLetter);
   closeButton.addEventListener("click", closeLetter);
   letter.addEventListener("click", event => {
     if (event.target === letter) closeLetter();
