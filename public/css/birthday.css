@@ -19,3 +19,14 @@
 @keyframes bday-fall{to{transform:translate3d(var(--drift,40px),105vh,0) rotate(720deg);opacity:.15}}
 @media(max-width:480px){.birthday-banner{margin:12px 12px 0;border-radius:15px}.birthday-banner p{font-size:13px}.birthday-letter{padding:12px}}
 @media(prefers-reduced-motion:reduce){.birthday-letter-card{animation:none}.birthday-confetti{display:none}.birthday-open{transition:none}}
+
+
+/* Permanent occasions archive */
+.occasions-section{scroll-margin-top:24px}
+.occasion-card{position:relative;display:flex;align-items:center;gap:22px;overflow:hidden;padding:clamp(18px,4vw,28px);border:1px solid #d9c99f;border-radius:18px;background:linear-gradient(115deg,#fffdf7,#f4efdf);box-shadow:0 10px 28px #263f3010;color:#294637}
+.occasion-date{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:76px;height:86px;border:1px solid #d5bd83;border-radius:14px;background:#28513e;color:#fff5df}
+.occasion-date span{font-size:30px;font-weight:800;line-height:1.2}.occasion-date small{color:#e8d4a6;font-size:12px}
+.occasion-copy{position:relative;z-index:1}.occasion-tag{color:#9a7942;font-size:12px;font-weight:700}.occasion-copy h3{margin:4px 0;color:#28513e;font-size:22px}.occasion-copy p{margin:0 0 12px;color:#657266;font-size:14px;line-height:1.8}
+.occasion-open{padding:9px 16px;border:1px solid #28513e;border-radius:999px;background:transparent;color:#28513e;font:inherit;cursor:pointer}.occasion-open:hover{background:#28513e;color:#fff}
+.occasion-decoration{position:absolute;left:22px;bottom:-28px;color:#d9c99f;font-size:110px;opacity:.45;pointer-events:none}
+@media(max-width:520px){.occasion-card{align-items:flex-start;gap:14px}.occasion-date{flex-basis:62px;width:62px;height:74px}.occasion-date span{font-size:25px}.occasion-copy h3{font-size:19px}.occasion-copy p{font-size:13px}}
