@@ -57,6 +57,53 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api/books", booksRouter);
 
+
+app.post("/api/assistant", async (req, res) => {
+  try {
+    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+    if (!message || message.length > 1200) {
+      return res.status(400).json({ error: "اكتب رسالة لا تتجاوز 1200 حرف." });
+    }
+    if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
+      return res.status(503).json({ error: "المساعد غير مفعّل حالياً. يلزم إعداد مفاتيح الخدمة." });
+    }
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: "system",
+              content: "أنت رفيق خديجة، مساعد أدبي عربي داخل مكتبة خديجة. أجب بالعربية بوضوح واختصار، ساعد في فهم الأدب واختيار نوع القراءة وتلخيص الأفكار العامة. لا تدّع معرفة الكتب الموجودة أو محتوياتها ما لم يذكرها المستخدم. لا تختلق عناوين أو مؤلفين أو اقتباسات. لا تطلب كلمات مرور أو بيانات شخصية."
+            },
+            { role: "user", content: message }
+          ],
+          max_tokens: 450,
+          temperature: 0.4
+        })
+      }
+    );
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      console.error("AI provider error:", data.errors || response.status);
+      return res.status(502).json({ error: "تعذر الحصول على إجابة الآن. حاول لاحقاً." });
+    }
+    const answer = data.result?.response;
+    if (typeof answer !== "string" || !answer.trim()) {
+      return res.status(502).json({ error: "لم تصل إجابة صالحة. حاول مجدداً." });
+    }
+    res.json({ answer: answer.trim() });
+  } catch (error) {
+    console.error("Assistant error:", error.message);
+    res.status(500).json({ error: "حدث خطأ أثناء تشغيل المساعد." });
+  }
+});
+
 app.get("/api/health", (req, res) => {
   res.json({
     status: "success",
