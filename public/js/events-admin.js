@@ -41,6 +41,7 @@
     field("event-status").value = event.status || "draft";
     field("event-featured").checked = event.featured === true;
     field("event-cover").value = "";
+    field("event-gallery").value = "";
     field("event-submit").textContent = "حفظ التعديلات";
     field("event-cancel").hidden = false;
     form.scrollIntoView({ behavior: "smooth", block: "start" });
