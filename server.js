@@ -8,6 +8,7 @@ import authRouter from "./src/routes/auth.js";
 
 import { connectDB } from "./src/config/database.js";
 import booksRouter from "./src/routes/books.js";
+import eventsRouter from "./src/routes/events.js";
 import { getAllBooks } from "./src/models/Book.js";
 
 const app = express();
@@ -57,6 +58,7 @@ app.get("/admin.html", (req, res) => {
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api/books", booksRouter);
+app.use("/api/events", eventsRouter);
 
 
 app.post("/api/assistant", async (req, res) => {
