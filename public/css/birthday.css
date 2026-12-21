@@ -1,0 +1,21 @@
+/* Khadija public birthday edition */
+.birthday-banner{position:relative;overflow:hidden;margin:18px auto 0;padding:clamp(20px,4vw,34px);border:1px solid #c9aa70;border-radius:20px;background:radial-gradient(circle at 12% 15%,#52765d 0,transparent 30%),linear-gradient(120deg,#173d32,#285541 58%,#17372c);color:#fff8e9;text-align:center;box-shadow:0 12px 30px #173d321c}
+.birthday-banner:before,.birthday-banner:after{content:"✦";position:absolute;color:#e8ce94;opacity:.7;font-size:25px;pointer-events:none}
+.birthday-banner:before{top:18px;right:7%}.birthday-banner:after{bottom:16px;left:8%}
+.birthday-kicker{display:block;margin-bottom:8px;color:#e7d2a5;font-size:12px;letter-spacing:2px}
+.birthday-banner h2{margin:0 auto 9px;color:#fff4dc;font-family:inherit;font-size:clamp(23px,5vw,38px);line-height:1.5}
+.birthday-banner p{max-width:620px;margin:0 auto 16px;color:#f0e7d5;font-size:14px;line-height:1.9}
+.birthday-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:1px solid #ead5a5;border-radius:999px;background:#e3c68c;color:#244535;font:inherit;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
+.birthday-open:hover{transform:translateY(-2px);background:#f0d9a8}
+.birthday-letter[hidden]{display:none}.birthday-letter{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:#10271fc9;backdrop-filter:blur(5px)}
+.birthday-letter-card{position:relative;width:min(520px,100%);padding:clamp(24px,6vw,42px);border:1px solid #d3b879;border-radius:18px;background:linear-gradient(145deg,#fffdf5,#f4ead5);color:#294637;text-align:center;box-shadow:0 25px 70px #0005;animation:bday-card-in .45s ease both}
+.birthday-letter-card:before{content:"";position:absolute;inset:9px;border:1px solid #d8c69f;border-radius:12px;pointer-events:none}
+.birthday-letter-flower{font-size:30px;color:#b18b50}
+.birthday-letter-card h3{position:relative;margin:8px 0 14px;color:#28513e;font-size:clamp(23px,5vw,30px)}
+.birthday-letter-card p{position:relative;margin:0 auto 20px;max-width:390px;font-size:15px;line-height:2.1}
+.birthday-letter-close{position:relative;min-height:42px;padding:9px 20px;border:0;border-radius:999px;background:#28513e;color:#fff;font:inherit;cursor:pointer}
+.birthday-confetti{position:fixed;z-index:11001;top:-12px;width:8px;height:13px;pointer-events:none;animation:bday-fall var(--fall-time,2.8s) linear forwards;opacity:.9}
+@keyframes bday-card-in{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bday-fall{to{transform:translate3d(var(--drift,40px),105vh,0) rotate(720deg);opacity:.15}}
+@media(max-width:480px){.birthday-banner{margin:12px 12px 0;border-radius:15px}.birthday-banner p{font-size:13px}.birthday-letter{padding:12px}}
+@media(prefers-reduced-motion:reduce){.birthday-letter-card{animation:none}.birthday-confetti{display:none}.birthday-open{transition:none}}
