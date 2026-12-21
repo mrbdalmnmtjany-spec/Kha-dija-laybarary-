@@ -2,8 +2,9 @@
   "use strict";
   const featuredRoot = document.getElementById("occasions-featured");
   const miniRoot = document.getElementById("occasions-mini-grid");
+  const listRoot = document.getElementById("occasions-list");
   const modal = document.getElementById("occasion-detail-backdrop");
-  if (!featuredRoot || !miniRoot) return;
+  if ((!featuredRoot || !miniRoot) && !listRoot) return;
 
   const fallbackCover = "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85";
   const dateText = value => {
@@ -77,13 +78,15 @@
       if (!response.ok) throw new Error("Events unavailable");
       const result = await response.json();
       const events = Array.isArray(result.data) ? result.data : [];
-      featuredRoot.replaceChildren();
-      miniRoot.replaceChildren();
+      if (featuredRoot) featuredRoot.replaceChildren();
+      if (miniRoot) miniRoot.replaceChildren();
+      if (listRoot) listRoot.replaceChildren();
       if (!events.length) {
         const empty = document.createElement("p");
         empty.className = "occasion-empty";
         empty.textContent = "ستظهر هنا المناسبات والذكريات التي تضيفها خديجة.";
-        featuredRoot.replaceWith(empty);
+        if (featuredRoot) featuredRoot.appendChild(empty);
+        if (listRoot) listRoot.appendChild(empty.cloneNode(true));
         return;
       }
       const now = new Date();
@@ -93,13 +96,15 @@
         return end >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
       });
       const featured = events.find(event => event.featured) || activeOrUpcoming[0] || events[0];
-      featuredRoot.appendChild(makeCard(featured, true));
-      events.filter(event => event._id !== featured._id).slice(0, 2).forEach(event => {
+      if (featuredRoot) featuredRoot.appendChild(makeCard(featured, true));
+      if (miniRoot) events.filter(event => event._id !== featured._id).slice(0, 2).forEach(event => {
         miniRoot.appendChild(makeCard(event));
       });
+      if (listRoot) events.forEach(event => listRoot.appendChild(makeCard(event)));
     } catch (error) {
       console.error("Occasions loading failed:", error);
-      featuredRoot.textContent = "تعذر تحميل المناسبات حالياً.";
+      if (featuredRoot) featuredRoot.textContent = "تعذر تحميل المناسبات حالياً.";
+      if (listRoot) listRoot.textContent = "تعذر تحميل المناسبات حالياً.";
     }
   }
 
