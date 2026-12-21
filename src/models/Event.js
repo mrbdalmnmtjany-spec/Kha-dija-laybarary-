@@ -38,6 +38,7 @@ export async function createEvent(data) {
     status: data.status === "published" ? "published" : "draft",
     featured: data.featured === true,
     coverFileId: data.coverFileId || null,
+    galleryFileIds: Array.isArray(data.galleryFileIds) ? data.galleryFileIds : [],
     createdAt: new Date(),
     updatedAt: new Date()
   };
