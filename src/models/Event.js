@@ -23,6 +23,9 @@ export async function getEventById(id) {
 }
 
 export async function createEvent(data) {
+  if (data.featured === true) {
+    await collection().updateMany({ featured: true }, { $set: { featured: false } });
+  }
   const event = {
     title: data.title,
     description: data.description || "",
@@ -43,6 +46,9 @@ export async function createEvent(data) {
 
 export async function updateEvent(id, updates) {
   if (!ObjectId.isValid(id)) return null;
+  if (updates.featured === true) {
+    await collection().updateMany({ _id: { $ne: new ObjectId(id) }, featured: true }, { $set: { featured: false } });
+  }
   return collection().updateOne(
     { _id: new ObjectId(id) },
     { $set: { ...updates, updatedAt: new Date() } }
