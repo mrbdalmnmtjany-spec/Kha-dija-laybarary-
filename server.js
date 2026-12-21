@@ -80,10 +80,16 @@ app.post("/api/assistant", async (req, res) => {
       description: String(book.description || "").slice(0, 260)
     })).filter(book => book.title);
 
-    const catalogueText = JSON.stringify(catalogue);
-    const safeCatalogue = catalogueText.length > 24000
-      ? catalogueText.slice(0, 24000) + ' ... [تم اختصار الفهرس لطوله]'
-      : catalogueText;
+    const selectedCatalogue = [];
+    let catalogueLength = 2;
+    for (const book of catalogue) {
+      const entryLength = JSON.stringify(book).length + (selectedCatalogue.length ? 1 : 0);
+      if (catalogueLength + entryLength > 24000) break;
+      selectedCatalogue.push(book);
+      catalogueLength += entryLength;
+    }
+    const safeCatalogue = JSON.stringify(selectedCatalogue);
+    const catalogueIsPartial = selectedCatalogue.length < catalogue.length;
 
     const systemPrompt = `أنت "رفيق خديجة"، مثقف كتب وأديب ومساعد مكتبة خديجة.
 مجال عملك حصراً: الكتب، الأدب، الروايات، الشعر، اللغة، البلاغة، النقد الأدبي، تاريخ الأدب، القراءة والكتابة الإبداعية.
