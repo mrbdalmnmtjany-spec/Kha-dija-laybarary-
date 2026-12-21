@@ -11,6 +11,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/assistant.css">
+  <link rel="stylesheet" href="css/birthday.css">
 </head>
 <link rel="icon" type="image/png" href="/icon.png">
 <body>
@@ -50,6 +51,23 @@
   </header>
 
   <main>
+
+    <!-- Public birthday celebration -->
+    <section class="container birthday-banner" aria-labelledby="birthday-title">
+      <span class="birthday-kicker">يوم استثنائي في مكتبة خديجة</span>
+      <h2 id="birthday-title">كل عام وأنتِ الحكاية الأجمل يا خديجة</h2>
+      <p>في يوم ميلادك، نحتفي بكِ وبكل كلمة جميلة ألهمتِها. نتمنى لكِ عاماً مليئاً بالطمأنينة والإبداع والصفحات التي تشبه أحلامك.</p>
+      <button class="birthday-open" id="birthday-open" type="button">افتحي رسالتكِ الخاصة <span aria-hidden="true">✧</span></button>
+    </section>
+
+    <div class="birthday-letter" id="birthday-letter" role="dialog" aria-modal="true" aria-labelledby="birthday-letter-title" hidden>
+      <div class="birthday-letter-card">
+        <div class="birthday-letter-flower" aria-hidden="true">❀</div>
+        <h3 id="birthday-letter-title">إلى خديجة، في يوم ميلادك</h3>
+        <p>ليست كل الهدايا أشياء تُغلّف؛ بعضها مساحة صغيرة تُصنع بمحبة، لتبقى فيها الكلمات والذكريات والأحلام. أتمنى أن تحمل لكِ أيامك القادمة فرحاً يليق بكِ، وأن تظلي دائماً صاحبة الحكاية الأجمل.</p>
+        <button class="birthday-letter-close" id="birthday-letter-close" type="button">عودة إلى المكتبة</button>
+      </div>
+    </div>
 
     <!-- Hero -->
     <section class="hero" id="home">
@@ -297,6 +315,7 @@
     </button>
   </section>
   <script src="js/assistant.js" defer></script>
+  <script src="js/birthday.js" defer></script>
 
     <script src="js/main.js"></script>
 
