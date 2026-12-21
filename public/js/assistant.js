@@ -87,6 +87,9 @@
     const text = normalizeArabic(message);
     const has = (...words) => words.some(word => text.includes(normalizeArabic(word)));
 
+    if (has("مناسبه", "مناسبات", "المناسبات", "ذكرى", "ذكريات", "عيد", "اعياد", "العام الجديد", "فعاليه", "فعاليات")) {
+      return { id: "occasions", title: "قسم المناسبات والذكريات", prompt: "هنا تجد المناسبات المنشورة وحكاياتها وتواريخها." };
+    }
     if (has("عن خديجة", "من هي خديجة", "عن المكتبة", "نبذة عن", "من نحن", "هدف المكتبة")) {
       return { id: "about", title: "عن مكتبة خديجة", prompt: "هنا تتعرّف إلى حكاية المكتبة ورسالتها." };
     }
