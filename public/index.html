@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/assistant.css">
   <link rel="stylesheet" href="css/birthday.css">
+  <link rel="stylesheet" href="css/occasions.css">
 </head>
 <link rel="icon" type="image/png" href="/icon.png">
 <body>
@@ -33,7 +34,7 @@
         <a href="#categories">التصنيفات</a>
         <a href="#books">المؤلفات</a>
         <a href="#about">عن خديجة</a>
-        <a href="#occasions">المناسبات</a>
+        <a href="occasions.html">المناسبات</a>
       </nav>
 
       <div class="nav-actions">
@@ -70,26 +71,30 @@
       </div>
     </div>
 
-    <!-- Occasions archive -->
+    <!-- Dynamic occasions preview -->
     <section class="section container occasions-section" id="occasions" aria-labelledby="occasions-title">
-      <div class="section-heading">
+      <div class="occasions-intro">
         <div>
           <span class="eyebrow">ذكريات تبقى</span>
-          <h2 id="occasions-title">المناسبات</h2>
-          <p>نحتفظ هنا باللحظات الجميلة التي تستحق أن تعود إليها الذاكرة.</p>
+          <h2 id="occasions-title">مناسبات وذكريات</h2>
+          <p>لكل لحظة جميلة حكاية تستحق أن تبقى بين صفحات المكتبة.</p>
         </div>
+        <a class="text-link" href="occasions.html">اكتشف جميع المناسبات ←</a>
       </div>
-      <article class="occasion-card">
-        <div class="occasion-date"><span>21</span><small>ديسمبر</small></div>
-        <div class="occasion-copy">
-          <span class="occasion-tag">ذكرى سنوية</span>
-          <h3>عيد ميلاد خديجة</h3>
-          <p>رسالة وذكرى من يوم مميز، محفوظة في مكتبة خديجة لتبقى جزءاً من حكايتها.</p>
-          <button class="occasion-open" id="occasion-open" type="button">اقرأ رسالة المناسبة</button>
-        </div>
-        <span class="occasion-decoration" aria-hidden="true">✧</span>
-      </article>
+      <div id="occasions-featured"></div>
+      <div class="occasions-mini-grid" id="occasions-mini-grid"></div>
     </section>
+    <div class="occasion-detail-backdrop" id="occasion-detail-backdrop" hidden>
+      <article class="occasion-detail" role="dialog" aria-modal="true" aria-labelledby="occasion-detail-title">
+        <button class="occasion-detail-close" type="button" data-event-close aria-label="إغلاق">×</button>
+        <img data-event-image src="" alt="">
+        <div class="occasion-detail-content">
+          <span class="occasion-status" data-event-date></span>
+          <h2 id="occasion-detail-title" data-event-title></h2>
+          <p data-event-message></p>
+        </div>
+      </article>
+    </div>
 
     <!-- Hero -->
     <section class="hero" id="home">
@@ -339,6 +344,7 @@
   </section>
   <script src="js/assistant.js" defer></script>
   <script src="js/birthday.js" defer></script>
+  <script src="js/occasions.js" defer></script>
 
     <script src="js/main.js"></script>
 
