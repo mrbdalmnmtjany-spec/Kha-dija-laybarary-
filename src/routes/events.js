@@ -55,12 +55,12 @@ function cleanEventInput(body) {
   };
 }
 
-async function saveCover(file) {
+async function saveImage(file, purpose) {
   if (!file) return null;
   if (!validImage(file.buffer, file.mimetype)) throw new Error("محتوى الصورة لا يطابق نوع الملف.");
   const bucket = getGridFS();
   const stream = bucket.openUploadStream(file.originalname || "occasion-cover", {
-    metadata: { contentType: file.mimetype, purpose: "occasion-cover" }
+    metadata: { contentType: file.mimetype, purpose }
   });
   stream.end(file.buffer);
   await finished(stream);
@@ -80,7 +80,7 @@ router.get("/image/:id", async (req, res) => {
     const bucket = getGridFS();
     const fileId = new ObjectId(req.params.id);
     const file = await bucket.find({ _id: fileId }).next();
-    if (!file || file.metadata?.purpose !== "occasion-cover") return res.sendStatus(404);
+    if (!file || !["occasion-cover", "occasion-gallery"].includes(file.metadata?.purpose)) return res.sendStatus(404);
     const type = file.metadata?.contentType;
     if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return res.sendStatus(415);
     res.set({ "Content-Type": type, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" });
@@ -110,32 +110,56 @@ router.get("/manage/all", requireAdmin, async (_req, res) => {
   }
 });
 
-router.post("/", requireAdmin, upload.single("cover"), async (req, res) => {
-  let coverFileId = null;
+router.post("/", requireAdmin, upload.fields([{ name: "cover", maxCount: 1 }, { name: "gallery", maxCount: 8 }]), async (req, res) => {
+  const uploadedIds = [];
   try {
     const data = cleanEventInput(req.body);
-    if (req.file) coverFileId = await saveCover(req.file);
-    const result = await createEvent({ ...data, coverFileId });
+    const cover = req.files?.cover?.[0];
+    const gallery = req.files?.gallery || [];
+    const coverFileId = cover ? await saveImage(cover, "occasion-cover") : null;
+    if (coverFileId) uploadedIds.push(coverFileId);
+    const galleryFileIds = [];
+    for (const image of gallery) {
+      const id = await saveImage(image, "occasion-gallery");
+      uploadedIds.push(id);
+      galleryFileIds.push(id);
+    }
+    const result = await createEvent({ ...data, coverFileId, galleryFileIds });
     res.status(201).json({ status: "success", id: result.insertedId.toString() });
   } catch (error) {
-    if (coverFileId) await removeCover(coverFileId.toString());
+    for (const id of uploadedIds) await removeCover(id.toString());
     res.status(400).json({ status: "error", message: error.message || "تعذر إنشاء المناسبة." });
   }
 });
 
-router.put("/:id", requireAdmin, upload.single("cover"), async (req, res) => {
-  let newCoverId = null;
+router.put("/:id", requireAdmin, upload.fields([{ name: "cover", maxCount: 1 }, { name: "gallery", maxCount: 8 }]), async (req, res) => {
+  const uploadedIds = [];
   try {
     const current = await getEventById(req.params.id);
     if (!current) return res.status(404).json({ status: "error", message: "المناسبة غير موجودة." });
     const data = cleanEventInput(req.body);
-    if (req.file) newCoverId = await saveCover(req.file);
-    if (newCoverId) data.coverFileId = newCoverId;
+    const cover = req.files?.cover?.[0];
+    const gallery = req.files?.gallery || [];
+    if (cover) {
+      data.coverFileId = await saveImage(cover, "occasion-cover");
+      uploadedIds.push(data.coverFileId);
+    }
+    if (gallery.length) {
+      data.galleryFileIds = [];
+      for (const image of gallery) {
+        const id = await saveImage(image, "occasion-gallery");
+        uploadedIds.push(id);
+        data.galleryFileIds.push(id);
+      }
+    }
     await updateEvent(req.params.id, data);
-    if (newCoverId && current.coverFileId) await removeCover(current.coverFileId.toString());
+    if (cover && current.coverFileId) await removeCover(current.coverFileId.toString());
+    if (gallery.length) {
+      for (const oldId of current.galleryFileIds || []) await removeCover(oldId.toString());
+    }
     res.json({ status: "success", message: "تم تحديث المناسبة." });
   } catch (error) {
-    if (newCoverId) await removeCover(newCoverId.toString());
+    for (const id of uploadedIds) await removeCover(id.toString());
     res.status(400).json({ status: "error", message: error.message || "تعذر تحديث المناسبة." });
   }
 });
@@ -146,6 +170,7 @@ router.delete("/:id", requireAdmin, async (req, res) => {
     if (!current) return res.status(404).json({ status: "error", message: "المناسبة غير موجودة." });
     await deleteEvent(req.params.id);
     if (current.coverFileId) await removeCover(current.coverFileId.toString());
+    for (const id of current.galleryFileIds || []) await removeCover(id.toString());
     res.json({ status: "success", message: "تم حذف المناسبة." });
   } catch (error) {
     res.status(500).json({ status: "error", message: "تعذر حذف المناسبة." });
