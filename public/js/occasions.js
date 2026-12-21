@@ -22,6 +22,9 @@
     const title = modal.querySelector("[data-event-title]");
     const date = modal.querySelector("[data-event-date]");
     const message = modal.querySelector("[data-event-message]");
+    const detail = modal.querySelector(".occasion-detail");
+    detail.dataset.template = event.template || "literary";
+    detail.style.setProperty("--event-accent", event.accentColor || "#c6a15b");
     image.src = coverUrl(event);
     image.alt = event.title;
     title.textContent = event.title;
@@ -41,6 +44,8 @@
   function makeCard(event, featured = false) {
     const card = document.createElement(featured ? "article" : "article");
     card.className = featured ? "occasions-featured" : "occasion-mini-card";
+    card.dataset.template = event.template || "literary";
+    card.style.setProperty("--event-accent", event.accentColor || "#c6a15b");
     const image = document.createElement("img");
     image.src = coverUrl(event);
     image.alt = event.title;
