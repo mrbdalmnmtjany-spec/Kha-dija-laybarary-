@@ -33,3 +33,5 @@
 @media(prefers-reduced-motion:no-preference){.occasion-mini-card,.occasions-featured{transition:transform .25s ease,box-shadow .25s ease}.occasion-mini-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(16,39,28,.09)}}
 
 .occasion-eyebrow,.occasion-status{color:var(--event-accent,#c6a15b)}.occasion-action{background:var(--event-accent,#d6b66e);border-color:var(--event-accent,#d6b66e)}.occasion-mini-copy small{color:var(--event-accent,#98783e)}.occasion-detail-content{border-top:4px solid var(--event-accent,#c6a15b)}.occasion-detail[data-template=celebration]{background:linear-gradient(145deg,#fff8e9,#f6ead8)}.occasion-detail[data-template=achievement]{background:linear-gradient(145deg,#f4f0e5,#e9e2d1)}
+
+.occasion-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;padding:0 22px}.occasion-gallery:empty{display:none}.occasion-gallery img{width:100%;height:150px;object-fit:cover;border-radius:7px;background:#e9e0cd}
