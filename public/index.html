@@ -260,6 +260,85 @@
 
   </footer>
 
+
+  <section class="kh-assistant" aria-label="مساعد مكتبة خديجة">
+    <button class="kh-assistant-toggle" id="kh-assistant-toggle" type="button" aria-expanded="false">✧ اسأل رفيق خديجة</button>
+    <div class="kh-assistant-panel" id="kh-assistant-panel" hidden>
+      <div class="kh-assistant-head"><strong>رفيق خديجة</strong><span>مساعدك الأدبي</span></div>
+      <div class="kh-assistant-messages" id="kh-assistant-messages" aria-live="polite">
+        <p class="kh-assistant-bubble">مرحباً! يمكنني مساعدتك في فهم الأفكار الأدبية واختيار ما تقرؤه.</p>
+      </div>
+      <form id="kh-assistant-form" class="kh-assistant-form">
+        <input id="kh-assistant-input" maxlength="1200" required placeholder="اكتب سؤالك..." aria-label="رسالتك للمساعد">
+        <button type="submit">إرسال</button>
+      </form>
+      <small class="kh-assistant-note">تجنّب إدخال معلوماتك الشخصية.</small>
+    </div>
+  </section>
+  <style>
+    .kh-assistant{position:fixed;bottom:18px;left:18px;z-index:9999;font-family:inherit}
+    .kh-assistant-toggle{border:0;border-radius:30px;padding:13px 19px;background:#254b3c;color:#fff;box-shadow:0 5px 20px #0003;cursor:pointer;font:inherit}
+    .kh-assistant-panel{width:min(340px,calc(100vw - 32px));height:410px;max-height:70vh;background:#fffdf7;border:1px solid #d8c9a7;border-radius:16px;box-shadow:0 8px 30px #0003;margin-bottom:10px;overflow:hidden;display:flex;flex-direction:column;color:#26372f}
+    .kh-assistant-panel[hidden]{display:none}
+    .kh-assistant-head{padding:14px 16px;background:#254b3c;color:white;display:flex;justify-content:space-between;gap:8px}
+    .kh-assistant-head span,.kh-assistant-note{font-size:12px;opacity:.8}
+    .kh-assistant-messages{padding:12px;overflow:auto;flex:1}
+    .kh-assistant-bubble{background:#f0eadc;padding:10px 12px;border-radius:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .kh-assistant-bubble.user{background:#e1eee6;margin-right:28px}
+    .kh-assistant-form{display:flex;gap:7px;padding:10px;border-top:1px solid #e6dfd1}
+    .kh-assistant-form input{min-width:0;flex:1;border:1px solid #d8c9a7;border-radius:9px;padding:10px;font:inherit}
+    .kh-assistant-form button{border:0;border-radius:9px;background:#b39155;color:white;padding:0 13px;cursor:pointer;font:inherit}
+    .kh-assistant-note{padding:0 12px 10px;color:#5e665f}
+    @media(max-width:480px){.kh-assistant{left:12px;bottom:12px}.kh-assistant-panel{height: min(410px,68vh)}}
+  </style>
+  <script>
+    (() => {
+      const toggle = document.getElementById("kh-assistant-toggle");
+      const panel = document.getElementById("kh-assistant-panel");
+      const form = document.getElementById("kh-assistant-form");
+      const input = document.getElementById("kh-assistant-input");
+      const messages = document.getElementById("kh-assistant-messages");
+      if (!toggle || !panel || !form || !input || !messages) return;
+      toggle.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute("aria-expanded", String(!panel.hidden));
+        if (!panel.hidden) input.focus();
+      });
+      const addMessage = (text, user = false) => {
+        const p = document.createElement("p");
+        p.className = "kh-assistant-bubble" + (user ? " user" : "");
+        p.textContent = text;
+        messages.appendChild(p);
+        messages.scrollTop = messages.scrollHeight;
+        return p;
+      };
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        addMessage(message, true);
+        input.value = "";
+        input.disabled = true;
+        const pending = addMessage("يفكر رفيق خديجة...");
+        try {
+          const response = await fetch("/api/assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message })
+          });
+          const data = await response.json();
+          pending.textContent = response.ok ? data.answer : (data.error || "تعذر الاتصال بالمساعد.");
+        } catch {
+          pending.textContent = "تعذر الاتصال. تحقق من الشبكة وحاول مجدداً.";
+        } finally {
+          input.disabled = false;
+          input.focus();
+          messages.scrollTop = messages.scrollHeight;
+        }
+      });
+    })();
+  </script>
+
   <script src="js/main.js"></script>
 
 </body>
