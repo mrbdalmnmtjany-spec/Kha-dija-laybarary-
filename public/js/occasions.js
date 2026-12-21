@@ -100,6 +100,7 @@
         const end = event.endDate ? new Date(event.endDate) : start;
         return end >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
       });
+      activeOrUpcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
       const featured = events.find(event => event.featured) || activeOrUpcoming[0] || events[0];
       if (featuredRoot) featuredRoot.appendChild(makeCard(featured, true));
       if (miniRoot) events.filter(event => event._id !== featured._id).slice(0, 2).forEach(event => {
