@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>إدارة مكتبة خديجة</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/occasions-admin.css">
 </head>
 
 <body>
@@ -171,9 +172,73 @@
 
     </section>
 
+
+    <section class="admin-section" id="events-management">
+      <h2>إدارة المناسبات والذكريات</h2>
+      <p>أضيفي مناسبة، اختاري قالبها، وحددي موعد ظهورها وحالة نشرها.</p>
+      <form id="event-form" class="events-admin-form" enctype="multipart/form-data">
+        <input type="hidden" id="event-id">
+        <label>عنوان المناسبة
+          <input id="event-title" name="title" maxlength="120" required placeholder="مثلاً: عيد ميلاد خديجة">
+        </label>
+        <label>نوع المناسبة
+          <select id="event-category" name="category" required>
+            <option value="birthday">عيد ميلاد</option>
+            <option value="holiday">عيد أو موسم</option>
+            <option value="special">مناسبة خاصة</option>
+            <option value="achievement">إنجاز</option>
+            <option value="memory">ذكرى متنوعة</option>
+          </select>
+        </label>
+        <label class="wide">وصف مختصر
+          <textarea id="event-description" name="description" rows="2" maxlength="1200" placeholder="نبذة تظهر على بطاقة المناسبة"></textarea>
+        </label>
+        <label class="wide">الرسالة الكاملة
+          <textarea id="event-message" name="message" rows="5" maxlength="5000" placeholder="اكتبي نص المناسبة ورسالتها"></textarea>
+        </label>
+        <label>تاريخ البداية
+          <input id="event-start" name="startDate" type="date" required>
+        </label>
+        <label>تاريخ النهاية (اختياري)
+          <input id="event-end" name="endDate" type="date">
+        </label>
+        <label>القالب
+          <select id="event-template" name="template">
+            <option value="celebration">احتفالي</option>
+            <option value="literary" selected>أدبي</option>
+            <option value="achievement">إنجازات</option>
+          </select>
+        </label>
+        <label>اللون المميز
+          <input id="event-color" name="accentColor" type="color" value="#c6a15b">
+        </label>
+        <label>صورة الغلاف (JPG / PNG / WEBP، حتى 8MB، يفضل 1600px أو أعلى)
+          <input id="event-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <label>معرض الصور (حتى 8 صور، كل صورة 8MB كحد أقصى)
+          <input id="event-gallery" name="gallery" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <label>حالة النشر
+          <select id="event-status" name="status">
+            <option value="draft">مسودة</option>
+            <option value="published">منشورة</option>
+          </select>
+        </label>
+        <label class="check-row wide"><input id="event-featured" name="featured" type="checkbox"> اجعليها المناسبة المميزة</label>
+        <div class="wide">
+          <button id="event-auto-design" type="button">اقترحي تنسيقاً تلقائياً</button>
+          <button id="event-submit" type="submit">حفظ المناسبة</button>
+          <button id="event-cancel" type="button" hidden>إلغاء التعديل</button>
+          <p id="events-admin-message" class="events-admin-message" role="status"></p>
+        </div>
+      </form>
+      <h3>المناسبات المسجلة</h3>
+      <div id="events-admin-list"></div>
+    </section>
   </main>
 
   <script src="js/admin.js"></script>
+  <script src="js/events-admin.js" defer></script>
 
 </body>
 </html>

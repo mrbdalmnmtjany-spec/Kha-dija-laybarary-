@@ -1,0 +1,37 @@
+.occasions-section{padding-top:48px;padding-bottom:48px}
+.occasions-intro{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.occasions-intro h2{font-family:'Amiri',serif;color:var(--green);font-size:32px}
+.occasions-intro p{color:var(--muted);font-size:13px}
+.occasions-featured{position:relative;display:grid;grid-template-columns:1.05fr 1fr;min-height:280px;overflow:hidden;border:1px solid #d9cba9;border-radius:14px;background:linear-gradient(115deg,#173d30,#254f3d);color:#fff}
+.occasions-featured-media{min-height:280px;background:#e9e0cd}
+.occasions-featured-media img{width:100%;height:100%;object-fit:cover;display:block}
+.occasions-featured-copy{padding:clamp(22px,4vw,42px);display:flex;flex-direction:column;justify-content:center}
+.occasions-featured-copy .occasion-eyebrow{color:#e4c987;font-size:12px;font-weight:700}
+.occasions-featured-copy h3{font-family:'Amiri',serif;font-size:clamp(25px,3vw,36px);line-height:1.4;color:#fff4db;margin:8px 0}
+.occasions-featured-copy p{color:#e1e6df;font-size:13px;line-height:1.9;margin-bottom:18px}
+.occasion-action{align-self:flex-start;border:1px solid #d6b66e;border-radius:999px;background:#d6b66e;color:#173d30;padding:9px 18px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.occasion-action:hover{background:#f1dfb3}
+.occasions-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.occasion-mini-card{display:grid;grid-template-columns:112px 1fr;min-height:125px;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#fffdfa}
+.occasion-mini-card img{width:100%;height:100%;min-height:125px;object-fit:cover;background:#e9e0cd}
+.occasion-mini-copy{padding:14px;display:flex;flex-direction:column;justify-content:center}
+.occasion-mini-copy small{color:#98783e;font-size:11px}
+.occasion-mini-copy h3{font-family:'Amiri',serif;color:var(--green);font-size:19px;margin:3px 0}
+.occasion-mini-copy p{font-size:11px;color:var(--muted);line-height:1.7}
+.occasion-mini-copy button{align-self:flex-start;margin-top:8px;border:0;background:transparent;color:var(--green);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.occasion-empty{padding:24px;border:1px dashed #d8cbb6;border-radius:10px;color:var(--muted);text-align:center;background:#fffdfa}
+.occasion-detail-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(9,22,16,.76)}
+.occasion-detail{position:relative;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:14px;background:#fbf7ed;color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.occasion-detail[hidden],.occasion-detail-backdrop[hidden]{display:none}
+.occasion-detail img{display:block;width:100%;max-height:330px;object-fit:cover;background:#e9e0cd}
+.occasion-detail-content{padding:clamp(20px,4vw,34px)}
+.occasion-detail-content h2{font-family:'Amiri',serif;color:var(--green);font-size:30px}
+.occasion-detail-content p{white-space:pre-line;line-height:2}
+.occasion-detail-close{position:absolute;top:12px;left:12px;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#173d30;font-size:23px;cursor:pointer}
+.occasion-status{display:inline-block;color:#92723a;font-size:11px;font-weight:700}
+@media(max-width:680px){.occasions-featured{grid-template-columns:1fr}.occasions-featured-media{min-height:190px;max-height:230px}.occasions-mini-grid{grid-template-columns:1fr}.occasion-mini-card{grid-template-columns:100px 1fr}.occasions-intro{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){.occasion-mini-card,.occasions-featured{transition:transform .25s ease,box-shadow .25s ease}.occasion-mini-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(16,39,28,.09)}}
+
+.occasion-eyebrow,.occasion-status{color:var(--event-accent,#c6a15b)}.occasion-action{background:var(--event-accent,#d6b66e);border-color:var(--event-accent,#d6b66e)}.occasion-mini-copy small{color:var(--event-accent,#98783e)}.occasion-detail-content{border-top:4px solid var(--event-accent,#c6a15b)}.occasion-detail[data-template=celebration]{background:linear-gradient(145deg,#fff8e9,#f6ead8)}.occasion-detail[data-template=achievement]{background:linear-gradient(145deg,#f4f0e5,#e9e2d1)}
+
+.occasion-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;padding:0 22px}.occasion-gallery:empty{display:none}.occasion-gallery img{width:100%;height:150px;object-fit:cover;border-radius:7px;background:#e9e0cd}
