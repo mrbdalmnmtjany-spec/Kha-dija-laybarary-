@@ -113,5 +113,18 @@
   });
 
   field("event-cancel").addEventListener("click", resetForm);
+  field("event-auto-design").addEventListener("click", () => {
+    const presets = {
+      birthday: { template: "celebration", color: "#d6b66e" },
+      holiday: { template: "celebration", color: "#b99a58" },
+      special: { template: "literary", color: "#c89f9a" },
+      achievement: { template: "achievement", color: "#b78b43" },
+      memory: { template: "literary", color: "#9aab91" }
+    };
+    const preset = presets[field("event-category").value] || presets.memory;
+    field("event-template").value = preset.template;
+    field("event-color").value = preset.color;
+    show("تم اقتراح قالب وألوان متناسقة. يمكنك تعديلها قبل الحفظ.", true);
+  });
   loadEvents();
 })();
