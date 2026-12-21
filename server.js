@@ -8,6 +8,7 @@ import authRouter from "./src/routes/auth.js";
 
 import { connectDB } from "./src/config/database.js";
 import booksRouter from "./src/routes/books.js";
+import { getAllBooks } from "./src/models/Book.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,11 +65,41 @@ app.post("/api/assistant", async (req, res) => {
     if (!message || message.length > 1200) {
       return res.status(400).json({ error: "اكتب رسالة لا تتجاوز 1200 حرف." });
     }
+
     if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
-      return res.status(503).json({ error: "المساعد غير مفعّل حالياً. يلزم إعداد مفاتيح الخدمة." });
+      return res.status(503).json({ error: "المساعد غير مفعّل حالياً. راجع إعدادات الخدمة." });
     }
+
+    // جلب فهرس المكتبة مباشرة من MongoDB حتى تكون أسماء الكتب محدثة دائماً.
+    const books = await getAllBooks();
+    const catalogue = books.map((book, index) => ({
+      number: index + 1,
+      title: String(book.title || "").slice(0, 180),
+      author: String(book.author || "").slice(0, 120),
+      category: String(book.category || "").slice(0, 100),
+      description: String(book.description || "").slice(0, 260)
+    })).filter(book => book.title);
+
+    const catalogueText = JSON.stringify(catalogue);
+    const safeCatalogue = catalogueText.length > 24000
+      ? catalogueText.slice(0, 24000) + ' ... [تم اختصار الفهرس لطوله]'
+      : catalogueText;
+
+    const systemPrompt = `أنت "رفيق خديجة"، مثقف كتب وأديب ومساعد مكتبة خديجة.
+مجال عملك حصراً: الكتب، الأدب، الروايات، الشعر، اللغة، البلاغة، النقد الأدبي، تاريخ الأدب، القراءة والكتابة الإبداعية.
+إذا سألك المستخدم عن موضوع خارج هذه المجالات، اعتذر باختصار ووجّهه إلى موضوع أدبي أو كتابي. لا تجب عن البرمجة أو السياسة أو الطب أو الرياضة أو الأخبار أو أي موضوع عام خارج اختصاصك.
+اكتب بالعربية الفصيحة السلسة، بأسلوب أديب مثقف، مع إجابات دقيقة ومنظمة وغير متكلفة.
+يمكنك شرح المدارس الأدبية والمفاهيم والأساليب وتحليل النصوص التي يرسلها المستخدم، مع التمييز بين الرأي والحقيقة.
+قاعدة صارمة لفهرس المكتبة: لا تذكر أن كتاباً موجود في مكتبة خديجة إلا إذا ظهر اسمه حرفياً في الفهرس أدناه. لا تخترع أسماء كتب أو مؤلفين أو أوصافاً أو محتويات. إذا لم تجد الكتاب، قل بوضوح إنه غير موجود في الفهرس الحالي.
+إذا سُئلت عن كتاب موجود في الفهرس ولم تتوفر تفاصيل كافية عنه، اذكر البيانات المتاحة فقط ولا تخترع ملخصاً لمحتواه.
+لا تدّع أنك قرأت ملف PDF أو محتوى كتاب كامل لم يُقدّم لك.
+لا تطلب بيانات شخصية أو كلمات مرور أو رموز وصول.
+فهرس الكتب الحالي في مكتبة خديجة (مصدره قاعدة البيانات):
+${safeCatalogue}
+عدد الكتب المسجلة: ${catalogue.length}.`;
+
     const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
+      `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/zai-org/glm-4.7-flash`,
       {
         method: "POST",
         headers: {
@@ -77,30 +108,37 @@ app.post("/api/assistant", async (req, res) => {
         },
         body: JSON.stringify({
           messages: [
-            {
-              role: "system",
-              content: "أنت رفيق خديجة، مساعد أدبي عربي داخل مكتبة خديجة. أجب بالعربية بوضوح واختصار، ساعد في فهم الأدب واختيار نوع القراءة وتلخيص الأفكار العامة. لا تدّع معرفة الكتب الموجودة أو محتوياتها ما لم يذكرها المستخدم. لا تختلق عناوين أو مؤلفين أو اقتباسات. لا تطلب كلمات مرور أو بيانات شخصية."
-            },
+            { role: "system", content: systemPrompt },
             { role: "user", content: message }
           ],
-          max_tokens: 450,
-          temperature: 0.4
-        })
+          max_tokens: 700,
+          temperature: 0.45,
+          chat_template_kwargs: { enable_thinking: false }
+        }),
+        signal: AbortSignal.timeout(45000)
       }
     );
+
     const data = await response.json();
     if (!response.ok || !data.success) {
-      console.error("AI provider error:", data.errors || response.status);
+      console.error("Cloudflare Workers AI error:", data.errors || response.status);
       return res.status(502).json({ error: "تعذر الحصول على إجابة الآن. حاول لاحقاً." });
     }
-    const answer = data.result?.response;
+
+    const result = data.result || {};
+    const answer = result.response || result.choices?.[0]?.message?.content || result.output_text;
     if (typeof answer !== "string" || !answer.trim()) {
-      return res.status(502).json({ error: "لم تصل إجابة صالحة. حاول مجدداً." });
+      console.error("Unexpected Workers AI response shape:", Object.keys(result));
+      return res.status(502).json({ error: "لم تصل إجابة نصية صالحة. حاول مجدداً." });
     }
-    res.json({ answer: answer.trim() });
+
+    res.json({ answer: answer.trim(), model: "@cf/zai-org/glm-4.7-flash" });
   } catch (error) {
     console.error("Assistant error:", error.message);
-    res.status(500).json({ error: "حدث خطأ أثناء تشغيل المساعد." });
+    const status = error.name === "TimeoutError" ? 504 : 500;
+    res.status(status).json({
+      error: status === 504 ? "استغرق الرد وقتاً طويلاً. حاول مجدداً." : "حدث خطأ أثناء تشغيل المساعد."
+    });
   }
 });
 
