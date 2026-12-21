@@ -10,6 +10,7 @@ import { connectDB } from "./src/config/database.js";
 import booksRouter from "./src/routes/books.js";
 import eventsRouter from "./src/routes/events.js";
 import { getAllBooks } from "./src/models/Book.js";
+import { getPublicEvents } from "./src/models/Event.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -73,7 +74,7 @@ app.post("/api/assistant", async (req, res) => {
     }
 
     // جلب فهرس المكتبة مباشرة من MongoDB حتى تكون أسماء الكتب محدثة دائماً.
-    const books = await getAllBooks();
+    const [books, publicEvents] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const catalogue = books.map((book, index) => ({
       number: index + 1,
       title: String(book.title || "").slice(0, 180),
@@ -93,9 +94,23 @@ app.post("/api/assistant", async (req, res) => {
     const safeCatalogue = JSON.stringify(selectedCatalogue);
     const catalogueIsPartial = selectedCatalogue.length < catalogue.length;
 
+    const eventCatalogue = publicEvents.map((event, index) => ({
+      number: index + 1,
+      title: String(event.title || "").slice(0, 180),
+      category: String(event.category || "").slice(0, 60),
+      description: String(event.description || "").slice(0, 400),
+      message: String(event.message || "").slice(0, 900),
+      startDate: event.startDate instanceof Date ? event.startDate.toISOString().slice(0, 10) : String(event.startDate || "").slice(0, 10),
+      endDate: event.endDate ? (event.endDate instanceof Date ? event.endDate.toISOString().slice(0, 10) : String(event.endDate).slice(0, 10)) : null,
+      featured: event.featured === true
+    })).filter(event => event.title);
+    const safeEvents = JSON.stringify(eventCatalogue);
+
     const systemPrompt = `أنت "رفيق خديجة"، مثقف كتب وأديب ومساعد مكتبة خديجة.
-مجال عملك حصراً: الكتب، الأدب، الروايات، الشعر، اللغة، البلاغة، النقد الأدبي، تاريخ الأدب، القراءة والكتابة الإبداعية.
-إذا سألك المستخدم عن موضوع خارج هذه المجالات، اعتذر باختصار ووجّهه إلى موضوع أدبي أو كتابي. لا تجب عن البرمجة أو السياسة أو الطب أو الرياضة أو الأخبار أو أي موضوع عام خارج اختصاصك.
+مجال عملك: الكتب والأدب والروايات والشعر واللغة والقراءة والكتابة الإبداعية، إضافة إلى مناسبات مكتبة خديجة وذكرياتها وفعالياتها المنشورة.
+أجب عن أسئلة المناسبات مثل: ما المناسبات القادمة؟ ما المناسبة الحالية؟ متى تبدأ وتنتهي؟ وما تفاصيلها ورسائلها؟ استخدم حصراً بيانات المناسبات المنشورة المرفقة أدناه، ولا تكشف المسودات ولا تخترع مناسبة أو تاريخاً أو فعالية.
+إذا سأل المستخدم عن مناسبة غير موجودة في البيانات المنشورة، قل إنها غير مدرجة حالياً في المناسبات المنشورة، ويمكنه مراجعة قسم المناسبات أو سؤال الإدارة.
+إذا سألك المستخدم عن موضوع خارج هذه المجالات، اعتذر باختصار ووجّهه إلى الكتب أو الأدب أو مناسبات المكتبة. لا تجب عن البرمجة أو السياسة أو الطب أو الرياضة أو الأخبار العامة.
 اكتب بالعربية الفصيحة السلسة، بأسلوب أديب مثقف، مع إجابات دقيقة ومنظمة وغير متكلفة.
 يمكنك شرح المدارس الأدبية والمفاهيم والأساليب وتحليل النصوص التي يرسلها المستخدم، مع التمييز بين الرأي والحقيقة.
 قاعدة صارمة لفهرس المكتبة: لا تذكر أن كتاباً موجود في مكتبة خديجة إلا إذا ظهر اسمه حرفياً في الفهرس أدناه. لا تخترع أسماء كتب أو مؤلفين أو أوصافاً أو محتويات. إذا لم تجد الكتاب، قل بوضوح إنه غير موجود في الفهرس الحالي.
@@ -104,7 +119,10 @@ app.post("/api/assistant", async (req, res) => {
 لا تطلب بيانات شخصية أو كلمات مرور أو رموز وصول.
 فهرس الكتب الحالي في مكتبة خديجة (مصدره قاعدة البيانات):
 ${safeCatalogue}
-عدد الكتب المسجلة: ${catalogue.length}.`;
+عدد الكتب المسجلة: ${catalogue.length}.
+المناسبات المنشورة في مكتبة خديجة (مصدرها قاعدة البيانات، ولا تشمل المسودات):
+${safeEvents}
+عدد المناسبات المنشورة: ${eventCatalogue.length}.
 
     const response = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/zai-org/glm-4.7-flash`,
