@@ -30,6 +30,16 @@
     title.textContent = event.title;
     date.textContent = dateText(event.startDate);
     message.textContent = event.message || event.description || "";
+    const gallery = modal.querySelector("[data-event-gallery]");
+    gallery.replaceChildren();
+    (event.galleryFileIds || []).forEach(id => {
+      const photo = document.createElement("img");
+      photo.src = `/api/events/image/${encodeURIComponent(id)}`;
+      photo.alt = `صورة من مناسبة ${event.title}`;
+      photo.loading = "lazy";
+      photo.onerror = () => photo.remove();
+      gallery.appendChild(photo);
+    });
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     modal.querySelector("button").focus();
