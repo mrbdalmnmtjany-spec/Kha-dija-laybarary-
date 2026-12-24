@@ -122,7 +122,7 @@ ${safeCatalogue}
 عدد الكتب المسجلة: ${catalogue.length}.
 المناسبات المنشورة في مكتبة خديجة (مصدرها قاعدة البيانات، ولا تشمل المسودات):
 ${safeEvents}
-عدد المناسبات المنشورة: ${eventCatalogue.length}.
+عدد المناسبات المنشورة: ${eventCatalogue.length}.`;
 
     const response = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/zai-org/glm-4.7-flash`,
