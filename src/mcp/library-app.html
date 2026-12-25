@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>مكتبة خديجة</title>
+<style>
+:root{color-scheme:light dark;--green:#164d3c;--gold:#c6a15b;--paper:#f7f3e9;--ink:#26352e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:transparent;color:var(--ink)}
+main{max-width:900px;margin:auto;padding:14px}.hero{background:linear-gradient(130deg,#123d31,#23634b);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:14px;border:1px solid #c6a15b66}
+.hero small{color:#ead8a9}.hero h1{font-size:25px;margin:8px 0}.hero p{margin:0;color:#e9e4d7;font-size:14px}
+.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.stat{background:#ffffff16;border:1px solid #ffffff28;padding:8px 12px;border-radius:12px;font-size:13px}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tab,button{border:1px solid #c6a15b88;border-radius:10px;padding:9px 13px;background:var(--paper);color:#26352e;cursor:pointer;font:inherit}.tab.active{background:var(--green);color:white}
+.search{display:flex;gap:8px;margin:12px 0}.search input{flex:1;min-width:0;border:1px solid #b9b3a6;border-radius:10px;padding:11px;background:transparent;color:inherit;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.item{border:1px solid #b7a77b66;border-radius:13px;overflow:hidden;background:var(--paper);color:#26352e;min-width:0}.item img{width:100%;height:145px;object-fit:cover;background:#e5decd}.item .body{padding:10px}.item h3{font-size:14px;margin:0 0 5px}.item p{font-size:12px;line-height:1.5;margin:0 0 8px;color:#526057}.item a{font-size:12px;color:#175b43;text-decoration:underline}
+.section-title{font-size:17px;margin:18px 0 10px}.muted{font-size:13px;opacity:.72}.empty{padding:20px;text-align:center;border:1px dashed #b7a77b;border-radius:12px}
+@media(prefers-color-scheme:dark){:root{--paper:#242c28;--ink:#eee9dc}.item{color:#eee9dc}.item p{color:#c6c9c2}.item a{color:#d8bc7e}.tab,button{background:#242c28;color:#eee9dc}.tab.active{background:#23634b;color:white}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<small>عالم من المعرفة والحكايات</small>
+<h1>مكتبة خديجة</h1>
+<p>اكتشف الكتب، تنقّل بين التصنيفات، وتعرّف على المناسبات والذكريات.</p>
+<div class="stats"><span class="stat" id="book-count">الكتب: —</span><span class="stat" id="category-count">التصنيفات: —</span><span class="stat" id="event-count">المناسبات: —</span></div>
+</section>
+<div class="tabs"><button class="tab active" data-view="books">الكتب</button><button class="tab" data-view="categories">التصنيفات</button><button class="tab" data-view="events">المناسبات</button></div>
+<div class="search"><input id="query" type="search" placeholder="ابحث عن كتاب أو مؤلف..."><button id="search-btn">بحث</button></div>
+<h2 class="section-title" id="section-title">أحدث الكتب</h2>
+<div id="content" class="grid"><div class="empty">جارٍ تحميل بيانات المكتبة...</div></div>
+<p class="muted" style="margin-top:16px"><a id="site-link" href="https://kha-dija.onrender.com" target="_blank" rel="noopener">زيارة موقع مكتبة خديجة</a></p>
+</main>
+<script type="module">
+import { App } from "https://esm.sh/@modelcontextprotocol/ext-apps@2";
+const app = new App({name:"Khadija Library",version:"1.0.0"});
+const $ = (id)=>document.getElementById(id);
+let currentData={books:[],categories:[],occasions:[]};
+let activeView="books";
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderBooks(books){
+ $("section-title").textContent="الكتب";
+ $("content").className="grid";
+ $("content").innerHTML=books.length?books.map(b=>`<article class="item">${b.coverUrl?`<img src="${safe(b.coverUrl)}" alt="غلاف ${safe(b.title)}" loading="lazy">`:""}<div class="body"><h3>${safe(b.title)}</h3><p>${safe(b.author)} · ${safe(b.category)}</p><a href="${safe(b.url)}" target="_blank" rel="noopener">افتح في المكتبة</a></div></article>`).join(""):'<div class="empty">لا توجد كتب مطابقة.</div>';
+}
+function renderEvents(events){
+ $("section-title").textContent="المناسبات المنشورة";
+ $("content").className="grid";
+ $("content").innerHTML=events.length?events.map(e=>`<article class="item">${e.coverUrl?`<img src="${safe(e.coverUrl)}" alt="" loading="lazy">`:""}<div class="body"><h3>${safe(e.title)}</h3><p>${safe(e.description)}</p><p>${safe(e.startDate)} ${e.endDate?"— "+safe(e.endDate):""}</p><a href="${safe(e.url)}" target="_blank" rel="noopener">تفاصيل المناسبة</a></div></article>`).join(""):'<div class="empty">لا توجد مناسبات منشورة حالياً.</div>';
+}
+function renderCategories(categories){
+ $("section-title").textContent="تصنيفات المكتبة";
+ $("content").className="grid";
+ $("content").innerHTML=categories.length?categories.map(c=>`<article class="item"><div class="body"><h3>${safe(c)}</h3><button data-category="${safe(c)}">عرض الكتب</button></div></article>`).join(""):'<div class="empty">لا توجد تصنيفات بعد.</div>';
+ $("content").querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>{const category=btn.dataset.category;renderBooks(currentData.books.filter(b=>b.category===category));$("section-title").textContent=category;}));
+}
+function update(data){
+ currentData={...currentData,...data};
+ $("book-count").textContent="الكتب: "+(data.bookCount??data.books?.length??currentData.books.length??0);
+ $("category-count").textContent="التصنيفات: "+(data.categories?.length??currentData.categories.length);
+ $("event-count").textContent="المناسبات: "+(data.occasionCount??data.occasions?.length??currentData.occasions.length);
+ if(data.siteUrl)$("site-link").href=data.siteUrl;
+ if(activeView==="books")renderBooks(currentData.books||[]);
+ if(activeView==="categories")renderCategories(currentData.categories||[]);
+ if(activeView==="events")renderEvents(currentData.occasions||[]);
+}
+async function callTool(name,args){
+ $("content").innerHTML='<div class="empty">جارٍ تحميل النتائج...</div>';
+ try{const response=await app.callServerTool({name,arguments:args});if(response.structuredContent)return response.structuredContent;return null;}
+ catch(error){$("content").innerHTML='<div class="empty">تعذر تحميل البيانات. حاول مرة أخرى.</div>';console.error(error);return null;}
+}
+app.ontoolresult=(response)=>{if(response.structuredContent)update(response.structuredContent);};
+app.onerror=console.error;
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",async()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
+ activeView=btn.dataset.view;
+ if(activeView==="books")renderBooks(currentData.books||[]);
+ if(activeView==="categories")renderCategories(currentData.categories||[]);
+ if(activeView==="events")renderEvents(currentData.occasions||[]);
+}));
+$("search-btn").addEventListener("click",async()=>{
+ const query=$("query").value.trim();if(!query)return;
+ const data=await callTool("search_books",{query,limit:20});if(data){activeView="books";renderBooks(data.books||[]);$("section-title").textContent="نتائج البحث";}
+});
+$("query").addEventListener("keydown",e=>{if(e.key==="Enter")$("search-btn").click();});
+app.connect().then(()=>{const ctx=app.getHostContext();if(ctx?.theme)document.documentElement.dataset.theme=ctx.theme;}).catch(console.error);
+</script>
+</body>
+</html>
