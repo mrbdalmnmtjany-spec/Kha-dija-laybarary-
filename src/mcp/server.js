@@ -201,6 +201,8 @@ export function createLibraryMcpServer() {
     outputSchema: z.object({
       name: z.string(),
       bookCount: z.number(),
+      categoryCount: z.number(),
+      occasionCount: z.number(),
       categories: z.array(z.string()),
       books: z.array(z.object({
         id: z.string(),
@@ -245,6 +247,8 @@ export function createLibraryMcpServer() {
     const data = {
       name: "مكتبة خديجة",
       bookCount: books.length,
+      categoryCount: categories.length,
+      occasionCount: events.length,
       categories,
       books: books.slice(0, 30).map(publicBook),
       occasions: events.slice(0, 12).map(publicEvent),
@@ -256,7 +260,8 @@ export function createLibraryMcpServer() {
       durationMs: Math.round(performance.now() - toolStartedAt)
     }));
     return {
-      content: [{ type: "text", text: `هذه واجهة مكتبة خديجة. تضم ${books.length} كتاباً و${events.length} مناسبة منشورة.` }],
+      // JSON text is a compatibility fallback for hosts that do not forward structuredContent.
+      content: [{ type: "text", text: JSON.stringify(data) }],
       structuredContent: data
     };
   });
