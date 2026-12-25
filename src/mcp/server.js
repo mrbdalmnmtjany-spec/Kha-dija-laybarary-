@@ -9,7 +9,7 @@ import { getPublicEvents, getEventById } from "../models/Event.js";
 import { connectDB } from "../config/database.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP_URI = "ui://khadija-library/library-v3.html";
+const APP_URI = "ui://khadija-library/library-v4.html";
 const APP_HTML_PATH = path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html");
 const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija-vy6y.onrender.com").replace(/\/$/, "");
 
@@ -64,7 +64,17 @@ let appHtmlPromise;
 
 async function getAppHtml() {
   if (!appHtmlPromise) {
-    appHtmlPromise = readFile(APP_HTML_PATH, "utf8").catch((error) => {
+    appHtmlPromise = readFile(APP_HTML_PATH, "utf8").then((html) => {
+      // A ui:// resource cannot reliably resolve relative JS files. Vite's
+      // single-file build must inline the application bundle in this HTML.
+      if (/<script[^>]+src=["'][^"']+["']/i.test(html)) {
+        throw new Error("MCP app bundle is not self-contained: external script reference found");
+      }
+      if (!html.includes("MCP App connection failed")) {
+        throw new Error("MCP app bundle validation failed: expected bundled application code");
+      }
+      return html;
+    }).catch((error) => {
       appHtmlPromise = undefined;
       throw error;
     });
