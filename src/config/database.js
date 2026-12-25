@@ -7,39 +7,49 @@ const dbName = process.env.DB_NAME;
 let client;
 let db;
 let gridFSBucket;
+let connectionPromise;
 
-export async function connectDB() {
+export function connectDB() {
+  if (db) return Promise.resolve(db);
+  if (connectionPromise) return connectionPromise;
+
   if (!uri || !dbName) {
-    throw new Error("MongoDB environment variables are missing");
+    return Promise.reject(new Error("MongoDB environment variables are missing"));
   }
 
-  client = new MongoClient(uri);
-  await client.connect();
+  connectionPromise = (async () => {
+    client = new MongoClient(uri, {
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      maxIdleTimeMS: 30000,
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000
+    });
+    await client.connect();
 
-  db = client.db(dbName);
+    db = client.db(dbName);
+    gridFSBucket = new GridFSBucket(db, { bucketName: "libraryFiles" });
 
-  gridFSBucket = new GridFSBucket(db, {
-    bucketName: "libraryFiles"
+    console.log("MongoDB connected successfully");
+    console.log("GridFS initialized successfully");
+    return db;
+  })().catch((error) => {
+    connectionPromise = undefined;
+    client = undefined;
+    db = undefined;
+    gridFSBucket = undefined;
+    throw error;
   });
 
-  console.log("MongoDB connected successfully");
-  console.log("GridFS initialized successfully");
-
-  return db;
+  return connectionPromise;
 }
 
 export function getDB() {
-  if (!db) {
-    throw new Error("Database is not connected");
-  }
-
+  if (!db) throw new Error("Database is not connected");
   return db;
 }
 
 export function getGridFS() {
-  if (!gridFSBucket) {
-    throw new Error("GridFS is not initialized");
-  }
-
+  if (!gridFSBucket) throw new Error("GridFS is not initialized");
   return gridFSBucket;
 }
