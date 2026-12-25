@@ -111,7 +111,11 @@ export function createLibraryMcpServer() {
     inputSchema: z.object({
       query: z.string().trim().min(1).max(120),
       limit: z.number().int().min(1).max(20).default(10)
-    })
+    }),
+    _meta: {
+      ui: { visibility: ["model", "app"] },
+      "openai/widgetAccessible": true
+    }
   }, async ({ query, limit }) => {
     await connectDB();
     const books = await getAllBooks();
@@ -213,8 +217,12 @@ export function createLibraryMcpServer() {
     }),
     annotations: { readOnlyHint: true },
     _meta: {
-      ui: { resourceUri: APP_URI },
+      ui: {
+        resourceUri: APP_URI,
+        visibility: ["model", "app"]
+      },
       "openai/outputTemplate": APP_URI,
+      "openai/widgetAccessible": true,
       "openai/toolInvocation/invoking": "جارٍ فتح مكتبة خديجة",
       "openai/toolInvocation/invoked": "تم فتح مكتبة خديجة"
     }
