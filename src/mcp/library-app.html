@@ -24,12 +24,12 @@ main{max-width:900px;margin:auto;padding:14px}.hero{background:linear-gradient(1
 <small>عالم من المعرفة والحكايات</small>
 <h1>مكتبة خديجة</h1>
 <p>اكتشف الكتب، تنقّل بين التصنيفات، وتعرّف على المناسبات والذكريات.</p>
-<div class="stats"><span class="stat" id="book-count">الكتب: __BOOK_COUNT__</span><span class="stat" id="category-count">التصنيفات: __CATEGORY_COUNT__</span><span class="stat" id="event-count">المناسبات: __EVENT_COUNT__</span></div>
+<div class="stats"><span class="stat" id="book-count">الكتب: —</span><span class="stat" id="category-count">التصنيفات: —</span><span class="stat" id="event-count">المناسبات: —</span></div>
 </section>
 <div class="tabs"><button class="tab active" data-view="books">الكتب</button><button class="tab" data-view="categories">التصنيفات</button><button class="tab" data-view="events">المناسبات</button></div>
 <div class="search"><input id="query" type="search" placeholder="ابحث عن كتاب أو مؤلف..."><button id="search-btn">بحث</button></div>
 <h2 class="section-title" id="section-title">أحدث الكتب</h2>
-<div id="content" class="grid"><!-- INITIAL_BOOK_CARDS --></div>
+<div id="content" class="grid"><div class="empty" role="status">جارٍ تحميل بيانات المكتبة...</div></div>
 <p class="muted" style="margin-top:16px"><a id="site-link" href="__SITE_URL__" target="_blank" rel="noopener">زيارة موقع مكتبة خديجة</a></p>
 </main>
 <script type="module" src="./library-app.js"></script>
