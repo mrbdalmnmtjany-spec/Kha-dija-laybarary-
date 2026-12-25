@@ -193,7 +193,22 @@ export function createLibraryMcpServer() {
       .replaceAll("__CATEGORY_COUNT__", String(categories.length))
       .replaceAll("__EVENT_COUNT__", String(events.length))
       .replace("__SITE_URL__", escapeHtml(SITE_URL));
-    return { contents: [{\n      uri: APP_URI,\n      mimeType: RESOURCE_MIME_TYPE,\n      text: html,\n      _meta: { ui: { csp: { resourceDomains: [new URL(SITE_URL).origin], connectDomains: [] }, prefersBorder: true } }\n    }] };
+    return {
+      contents: [{
+        uri: APP_URI,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: html,
+        _meta: {
+          ui: {
+            csp: {
+              resourceDomains: [new URL(SITE_URL).origin],
+              connectDomains: []
+            },
+            prefersBorder: true
+          }
+        }
+      }]
+    };
   });
 
   return server;
