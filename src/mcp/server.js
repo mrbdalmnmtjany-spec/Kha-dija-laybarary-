@@ -9,7 +9,7 @@ import { getPublicEvents, getEventById } from "../models/Event.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = "ui://khadija-library/library.html";
-const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija.onrender.com").replace(/\/$/, "");
+const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija-vy6y.onrender.com").replace(/\/$/, "");
 
 function text(value, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -41,6 +41,22 @@ function publicEvent(event) {
     coverUrl: event.coverFileId ? `${SITE_URL}/api/events/image/${event.coverFileId}` : null,
     url: `${SITE_URL}/occasions.html`
   };
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function renderInitialBooks(books) {
+  if (!books.length) return '<div class="empty">لا توجد كتب منشورة حالياً.</div>';
+  return books.map((book) => {
+    const cover = book.coverUrl
+      ? `<img src="${escapeHtml(book.coverUrl)}" alt="غلاف ${escapeHtml(book.title)}" loading="lazy">`
+      : "";
+    return `<article class="item">${cover}<div class="body"><h3>${escapeHtml(book.title)}</h3><p>${escapeHtml(book.author)} · ${escapeHtml(book.category)}</p><a href="${escapeHtml(book.url)}" target="_blank" rel="noopener">افتح في المكتبة</a></div></article>`;
+  }).join("");
 }
 
 function result(data, message = "تم.") {
@@ -176,7 +192,15 @@ export function createLibraryMcpServer() {
       }
     }
   }, async () => {
-    const html = await readFile(path.join(__dirname, "library-app.html"), "utf8");
+    const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
+    const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
+    const htmlTemplate = await readFile(path.join(__dirname, "library-app.html"), "utf8");
+    const html = htmlTemplate
+      .replace("<!-- INITIAL_BOOK_CARDS -->", renderInitialBooks(books.slice(0, 30).map(publicBook)))
+      .replaceAll("__BOOK_COUNT__", String(books.length))
+      .replaceAll("__CATEGORY_COUNT__", String(categories.length))
+      .replaceAll("__EVENT_COUNT__", String(events.length))
+      .replace("__SITE_URL__", escapeHtml(SITE_URL));
     return { contents: [{ uri: APP_URI, mimeType: RESOURCE_MIME_TYPE, text: html }] };
   });
 
