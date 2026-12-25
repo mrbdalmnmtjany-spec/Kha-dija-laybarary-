@@ -165,8 +165,40 @@ export function createLibraryMcpServer() {
     title: "افتح مكتبة خديجة",
     description: "يعرض واجهة تفاعلية لمكتبة خديجة داخل المحادثة، مع البحث في الكتب والتصنيفات واستعراض المناسبات المنشورة.",
     inputSchema: z.object({}),
+    outputSchema: z.object({
+      name: z.string(),
+      bookCount: z.number(),
+      categories: z.array(z.string()),
+      books: z.array(z.object({
+        id: z.string(),
+        title: z.string(),
+        author: z.string(),
+        category: z.string(),
+        description: z.string(),
+        coverUrl: z.string().nullable(),
+        url: z.string()
+      })),
+      occasions: z.array(z.object({
+        id: z.string(),
+        title: z.string(),
+        category: z.string(),
+        description: z.string(),
+        message: z.string(),
+        startDate: z.string().nullable(),
+        endDate: z.string().nullable(),
+        featured: z.boolean(),
+        coverUrl: z.string().nullable(),
+        url: z.string()
+      })),
+      siteUrl: z.string()
+    }),
     annotations: { readOnlyHint: true },
-    _meta: { ui: { resourceUri: APP_URI } }
+    _meta: {
+      ui: { resourceUri: APP_URI },
+      "openai/outputTemplate": APP_URI,
+      "openai/toolInvocation/invoking": "جارٍ فتح مكتبة خديجة",
+      "openai/toolInvocation/invoked": "تم فتح مكتبة خديجة"
+    }
   }, async () => {
     const toolStartedAt = performance.now();
     console.info("[MCP_TOOL_SHOW_LIBRARY_START]");
@@ -211,6 +243,7 @@ export function createLibraryMcpServer() {
           text: html,
           _meta: {
             ui: {
+              domain: "https://mcp-laybarary.onrender.com",
               csp: {
                 resourceDomains: [new URL(SITE_URL).origin],
                 connectDomains: []
