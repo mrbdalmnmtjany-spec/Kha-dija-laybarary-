@@ -6,11 +6,21 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAllBooks, getBookById } from "../models/Book.js";
 import { getPublicEvents, getEventById } from "../models/Event.js";
+import { connectDB } from "../config/database.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = "ui://khadija-library/library-v3.html";
 const APP_HTML_PATH = path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html");
 const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija-vy6y.onrender.com").replace(/\/$/, "");
+
+// MCP Apps is an optional protocol extension. Explicitly advertise it so
+// ChatGPT knows it may read and render the ui:// resource linked to the tool.
+const MCP_APPS_EXTENSION = {
+  id: "io.modelcontextprotocol/ui",
+  setup(context) {
+    context.capability({});
+  }
+};
 
 function text(value, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -70,13 +80,17 @@ function result(data, message = "تم.") {
 }
 
 export function createLibraryMcpServer() {
-  const server = new McpServer({ name: "khadija-library", version: "1.0.0" });
+  const server = new McpServer(
+    { name: "khadija-library", version: "1.0.0" },
+    { extensions: [MCP_APPS_EXTENSION] }
+  );
 
   server.registerTool("library_overview", {
     title: "ملخص مكتبة خديجة",
     description: "يعرض إحصاءات عامة وعدد الكتب والتصنيفات والمناسبات المنشورة.",
     inputSchema: z.object({})
   }, async () => {
+    await connectDB();
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))].sort();
     return result({
@@ -99,6 +113,7 @@ export function createLibraryMcpServer() {
       limit: z.number().int().min(1).max(20).default(10)
     })
   }, async ({ query, limit }) => {
+    await connectDB();
     const books = await getAllBooks();
     const needle = query.toLocaleLowerCase();
     const matches = books.filter((book) =>
@@ -113,6 +128,7 @@ export function createLibraryMcpServer() {
     description: "يعرض بيانات كتاب محدد باستخدام معرّفه.",
     inputSchema: z.object({ bookId: z.string().regex(/^[a-fA-F0-9]{24}$/) })
   }, async ({ bookId }) => {
+    await connectDB();
     const book = await getBookById(bookId);
     if (!book) return result({ found: false }, "الكتاب غير موجود.");
     return result({ found: true, book: publicBook(book) }, `تفاصيل الكتاب: ${text(book.title, 180)}`);
@@ -123,6 +139,7 @@ export function createLibraryMcpServer() {
     description: "يعرض التصنيفات وعدد الكتب في كل تصنيف.",
     inputSchema: z.object({})
   }, async () => {
+    await connectDB();
     const books = await getAllBooks();
     const counts = new Map();
     for (const book of books) {
@@ -141,6 +158,7 @@ export function createLibraryMcpServer() {
       limit: z.number().int().min(1).max(30).default(15)
     })
   }, async ({ status, limit }) => {
+    await connectDB();
     const events = (await getPublicEvents()).map(publicEvent);
     const today = new Date().toISOString().slice(0, 10);
     const filtered = events.filter((event) => {
@@ -156,6 +174,7 @@ export function createLibraryMcpServer() {
     description: "يعرض تفاصيل مناسبة منشورة فقط.",
     inputSchema: z.object({ occasionId: z.string().regex(/^[a-fA-F0-9]{24}$/) })
   }, async ({ occasionId }) => {
+    await connectDB();
     const event = await getEventById(occasionId);
     if (!event || event.status !== "published") return result({ found: false }, "المناسبة غير موجودة ضمن المناسبات المنشورة.");
     return result({ found: true, occasion: publicEvent(event) }, `تفاصيل المناسبة: ${text(event.title, 180)}`);
@@ -202,6 +221,7 @@ export function createLibraryMcpServer() {
   }, async () => {
     const toolStartedAt = performance.now();
     console.info("[MCP_TOOL_SHOW_LIBRARY_START]");
+    await connectDB();
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))].sort();
     const data = {
