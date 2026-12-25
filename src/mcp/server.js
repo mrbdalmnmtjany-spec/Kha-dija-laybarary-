@@ -168,6 +168,8 @@ export function createLibraryMcpServer() {
     annotations: { readOnlyHint: true },
     _meta: { ui: { resourceUri: APP_URI } }
   }, async () => {
+    const toolStartedAt = performance.now();
+    console.info("[MCP_TOOL_SHOW_LIBRARY_START]");
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))].sort();
     const data = {
@@ -178,6 +180,11 @@ export function createLibraryMcpServer() {
       occasions: events.slice(0, 12).map(publicEvent),
       siteUrl: SITE_URL
     };
+    console.info("[MCP_TOOL_SHOW_LIBRARY_DONE]", JSON.stringify({
+      books: books.length,
+      occasions: events.length,
+      durationMs: Math.round(performance.now() - toolStartedAt)
+    }));
     return {
       content: [{ type: "text", text: `هذه واجهة مكتبة خديجة. تضم ${books.length} كتاباً و${events.length} مناسبة منشورة.` }],
       structuredContent: data
