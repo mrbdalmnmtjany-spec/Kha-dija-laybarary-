@@ -10,6 +10,9 @@ import { createLibraryMcpServer } from "./server.js";
 async function startHttp() {
   const port = Number(process.env.MCP_PORT || process.env.PORT || 3001);
   const app = createMcpExpressApp({ host: "0.0.0.0" });
+  // Render terminates TLS and forwards requests through one trusted proxy hop.
+  // Set this before express-rate-limit inspects X-Forwarded-For.
+  app.set("trust proxy", 1);
   app.use(cors({ origin: true, methods: ["GET", "POST", "OPTIONS"], allowedHeaders: ["Content-Type", "mcp-session-id", "mcp-protocol-version", "authorization"] }));
   app.use("/mcp", rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: "draft-8", legacyHeaders: false }));
 
