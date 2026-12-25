@@ -81,15 +81,41 @@ async function callTool(name, args) {
 }
 
 app.ontoolinput = () => {};
+function extractToolData(response) {
+  if (response?.structuredContent && typeof response.structuredContent === "object") {
+    return response.structuredContent;
+  }
+  // Some MCP hosts expose the text fallback but omit structuredContent.
+  for (const block of response?.content ?? []) {
+    if (block?.type !== "text" || typeof block.text !== "string") continue;
+    try {
+      const parsed = JSON.parse(block.text);
+      if (parsed && typeof parsed === "object") return parsed;
+    } catch {
+      // Ignore ordinary human-readable text blocks.
+    }
+  }
+  return null;
+}
+
 app.ontoolresult = (response) => {
   if (response?.isError) {
     console.error("MCP tool error:", response.content);
     showMessage("تعذر جلب بيانات المكتبة من الخادم.");
     return;
   }
-  if (response?.structuredContent) update(response.structuredContent);
-  else showMessage("وصل رد من الخادم دون بيانات العرض المطلوبة.");
+  const data = extractToolData(response);
+  if (data) update(data);
+  else {
+    console.error("MCP tool result did not contain structured library data:", response);
+    showMessage("وصل رد من الخادم، لكن بيانات العرض غير مكتملة. أعد فتح المكتبة.");
+  }
 };
+
+app.onhostcontextchanged = (context) => {
+  if (context?.theme) document.documentElement.dataset.theme = context.theme;
+};
+app.onteardown = async () => ({});
 app.onerror = (error) => {
   console.error("MCP App host error:", error);
   showMessage("تعذر الاتصال بواجهة المكتبة. أعد فتحها.");
@@ -122,6 +148,7 @@ $("query").addEventListener("keydown", (event) => {
 app.connect().then(() => {
   const context = app.getHostContext();
   if (context?.theme) document.documentElement.dataset.theme = context.theme;
+  console.info("MCP App connected to host.");
   // Keep server-rendered book cards visible until the initial tool result arrives.
 }).catch((error) => {
   console.error("MCP App connection failed:", error);
