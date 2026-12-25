@@ -8,7 +8,8 @@ import { getAllBooks, getBookById } from "../models/Book.js";
 import { getPublicEvents, getEventById } from "../models/Event.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP_URI = "ui://khadija-library/library.html";
+const APP_URI = "ui://khadija-library/library-v3.html";
+const APP_HTML_PATH = path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html");
 const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija-vy6y.onrender.com").replace(/\/$/, "");
 
 function text(value, max = 500) {
@@ -186,7 +187,14 @@ export function createLibraryMcpServer() {
   }, async () => {
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
-    const htmlTemplate = await readFile(path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html"), "utf8");
+    let htmlTemplate;
+    try {
+      htmlTemplate = await readFile(APP_HTML_PATH, "utf8");
+      console.info("[MCP_APP_RESOURCE_READ]", JSON.stringify({ uri: APP_URI, file: APP_HTML_PATH, bytes: Buffer.byteLength(htmlTemplate), externalScripts: /<script[^>]+src=/i.test(htmlTemplate), hasRoot: htmlTemplate.includes('id="content"') }));
+    } catch (error) {
+      console.error("[MCP_APP_RESOURCE_READ_FAILED]", JSON.stringify({ uri: APP_URI, file: APP_HTML_PATH, message: error.message }));
+      throw error;
+    }
     const html = htmlTemplate
       .replace("<!-- INITIAL_BOOK_CARDS -->", renderInitialBooks(books.slice(0, 30).map(publicBook)))
       .replaceAll("__BOOK_COUNT__", String(books.length))
