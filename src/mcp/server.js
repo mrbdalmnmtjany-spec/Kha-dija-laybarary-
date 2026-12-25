@@ -194,14 +194,14 @@ export function createLibraryMcpServer() {
   }, async () => {
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
-    const htmlTemplate = await readFile(path.join(__dirname, "library-app.html"), "utf8");
+    const htmlTemplate = await readFile(path.join(__dirname, "../../dist/mcp/library-app.html"), "utf8");
     const html = htmlTemplate
       .replace("<!-- INITIAL_BOOK_CARDS -->", renderInitialBooks(books.slice(0, 30).map(publicBook)))
       .replaceAll("__BOOK_COUNT__", String(books.length))
       .replaceAll("__CATEGORY_COUNT__", String(categories.length))
       .replaceAll("__EVENT_COUNT__", String(events.length))
       .replace("__SITE_URL__", escapeHtml(SITE_URL));
-    return { contents: [{ uri: APP_URI, mimeType: RESOURCE_MIME_TYPE, text: html }] };
+    return { contents: [{\n      uri: APP_URI,\n      mimeType: RESOURCE_MIME_TYPE,\n      text: html,\n      _meta: { ui: { csp: { resourceDomains: [new URL(SITE_URL).origin], connectDomains: [] }, prefersBorder: true } }\n    }] };
   });
 
   return server;
