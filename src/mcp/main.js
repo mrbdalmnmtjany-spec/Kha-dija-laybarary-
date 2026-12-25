@@ -67,7 +67,9 @@ async function startHttp() {
       method: req.method,
       rpcMethod,
       requestId: req.body?.id ?? null,
-      protocolVersion: req.headers["mcp-protocol-version"] ?? null,
+      protocolVersion: req.headers["mcp-protocol-version"] ?? req.body?.params?.protocolVersion ?? req.body?.params?._meta?.["io.modelcontextprotocol/protocolVersion"] ?? null,
+      initializeCapabilityKeys: Object.keys(req.body?.params?.capabilities ?? {}),
+      discoverMetaKeys: Object.keys(req.body?.params?._meta ?? {}),
       hasMcpMethodHeader: Boolean(req.headers["mcp-method"]),
       hasMcpNameHeader: Boolean(req.headers["mcp-name"])
     }));
@@ -109,12 +111,18 @@ async function startHttp() {
 }
 
 async function main() {
-  await connectDB();
   if (process.argv.includes("--stdio")) {
+    await connectDB();
     await createLibraryMcpServer().connect(new StdioServerTransport());
-  } else {
-    await startHttp();
+    return;
   }
+
+  // Start the MCP endpoint before MongoDB connects. The static UI resource
+  // can be served immediately; data tools await the shared DB connection.
+  await startHttp();
+  connectDB().catch((error) => {
+    console.error("[MCP_DB_STARTUP_FAILED]", error.message);
+  });
 }
 
 main().catch((error) => {
