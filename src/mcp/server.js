@@ -186,7 +186,7 @@ export function createLibraryMcpServer() {
   }, async () => {
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
-    const htmlTemplate = await readFile(path.join(__dirname, "../../dist/mcp/library-app.html"), "utf8");
+    const htmlTemplate = await readFile(path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html"), "utf8");
     const html = htmlTemplate
       .replace("<!-- INITIAL_BOOK_CARDS -->", renderInitialBooks(books.slice(0, 30).map(publicBook)))
       .replaceAll("__BOOK_COUNT__", String(books.length))
