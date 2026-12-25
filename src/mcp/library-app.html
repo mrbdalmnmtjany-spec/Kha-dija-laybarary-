@@ -30,7 +30,7 @@ main{max-width:900px;margin:auto;padding:14px}.hero{background:linear-gradient(1
 <div class="search"><input id="query" type="search" placeholder="ابحث عن كتاب أو مؤلف..."><button id="search-btn">بحث</button></div>
 <h2 class="section-title" id="section-title">أحدث الكتب</h2>
 <div id="content" class="grid"><div class="empty">جارٍ تحميل بيانات المكتبة...</div></div>
-<p class="muted" style="margin-top:16px"><a id="site-link" href="https://kha-dija.onrender.com" target="_blank" rel="noopener">زيارة موقع مكتبة خديجة</a></p>
+<p class="muted" style="margin-top:16px"><a id="site-link" href="https://kha-dija-vy6y.onrender.com" target="_blank" rel="noopener">زيارة موقع مكتبة خديجة</a></p>
 </main>
 <script type="module">
 import { App } from "https://esm.sh/@modelcontextprotocol/ext-apps@2";
@@ -70,8 +70,13 @@ async function callTool(name,args){
  try{const response=await app.callServerTool({name,arguments:args});if(response.structuredContent)return response.structuredContent;return null;}
  catch(error){$("content").innerHTML='<div class="empty">تعذر تحميل البيانات. حاول مرة أخرى.</div>';console.error(error);return null;}
 }
-app.ontoolresult=(response)=>{if(response.structuredContent)update(response.structuredContent);};
-app.onerror=console.error;
+app.ontoolinput=()=>{$("content").innerHTML='<div class="empty">تم استلام الطلب. جارٍ تجهيز بيانات المكتبة...</div>';};
+app.ontoolresult=(response)=>{
+ if(response.isError){$("content").innerHTML='<div class="empty">تعذر جلب بيانات المكتبة من الخادم. أعد المحاولة بعد قليل.</div>';console.error("MCP tool error:",response.content);return;}
+ if(response.structuredContent){update(response.structuredContent);return;}
+ $("content").innerHTML='<div class="empty">وصل رد من الخادم، لكن لم تصل بيانات العرض المتوقعة.</div>';
+};
+app.onerror=(error)=>{console.error("MCP App error:",error);$("content").innerHTML='<div class="empty">تعذر الاتصال بواجهة المكتبة. تحقق من الاتصال ثم أعد فتحها.</div>';};
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",async()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
  activeView=btn.dataset.view;
@@ -84,7 +89,14 @@ $("search-btn").addEventListener("click",async()=>{
  const data=await callTool("search_books",{query,limit:20});if(data){activeView="books";renderBooks(data.books||[]);$("section-title").textContent="نتائج البحث";}
 });
 $("query").addEventListener("keydown",e=>{if(e.key==="Enter")$("search-btn").click();});
-app.connect().then(()=>{const ctx=app.getHostContext();if(ctx?.theme)document.documentElement.dataset.theme=ctx.theme;}).catch(console.error);
+app.connect().then(()=>{
+ const ctx=app.getHostContext();
+ if(ctx?.theme)document.documentElement.dataset.theme=ctx.theme;
+ $("content").innerHTML='<div class="empty">تم الاتصال بواجهة المكتبة. ننتظر بيانات الكتب...</div>';
+}).catch(error=>{
+ console.error("MCP App connection failed:",error);
+ $("content").innerHTML='<div class="empty">فشل الاتصال بالمضيف. أعد فتح الواجهة أو حدّث المحادثة.</div>';
+});
 </script>
 </body>
 </html>
