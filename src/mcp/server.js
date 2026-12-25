@@ -182,15 +182,7 @@ export function createLibraryMcpServer() {
   });
 
   registerAppResource(server, "واجهة مكتبة خديجة", APP_URI, {
-    mimeType: RESOURCE_MIME_TYPE,
-    _meta: {
-      ui: {
-        csp: {
-          resourceDomains: ["https://esm.sh"],
-          connectDomains: []
-        }
-      }
-    }
+    mimeType: RESOURCE_MIME_TYPE
   }, async () => {
     const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
     const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
