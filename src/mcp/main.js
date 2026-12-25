@@ -18,6 +18,21 @@ async function startHttp() {
 
   app.get("/health", (_req, res) => res.json({ status: "ok", service: "khadija-library-mcp" }));
   app.all("/mcp", async (req, res) => {
+    const requestStartedAt = performance.now();
+    const rpcMethod = typeof req.body?.method === "string" ? req.body.method : "unknown";
+    console.info("[MCP_HTTP_IN]", JSON.stringify({
+      method: req.method,
+      rpcMethod,
+      requestId: req.body?.id ?? null,
+      contentType: req.headers["content-type"] ?? null
+    }));
+    res.once("finish", () => {
+      console.info("[MCP_HTTP_OUT]", JSON.stringify({
+        rpcMethod,
+        status: res.statusCode,
+        durationMs: Math.round(performance.now() - requestStartedAt)
+      }));
+    });
     const server = createLibraryMcpServer();
     const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on("close", () => {
