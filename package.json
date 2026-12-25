@@ -20,8 +20,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "start:mcp": "vite build && node src/mcp/main.js",
-    "start:mcp:stdio": "vite build && node src/mcp/main.js --stdio",
-    "check": "node --check server.js && node --check src/routes/books.js && node --check src/routes/auth.js && node --check src/models/Book.js && node --check public/js/main.js && node --check public/js/admin.js && node --check public/js/reader.js && node --check src/routes/events.js && node --check src/models/Event.js && node --check public/js/occasions.js && node --check public/js/events-admin.js && node --check src/mcp/server.js && node --check src/mcp/main.js && node --check src/mcp/library-app.js && node --check vite.config.js"
+    "start:mcp": "node src/mcp/main.js",
+    "start:mcp:stdio": "node src/mcp/main.js --stdio",
+    "check": "node --check server.js && node --check src/routes/books.js && node --check src/routes/auth.js && node --check src/models/Book.js && node --check public/js/main.js && node --check public/js/admin.js && node --check public/js/reader.js && node --check src/routes/events.js && node --check src/models/Event.js && node --check public/js/occasions.js && node --check public/js/events-admin.js && node --check src/mcp/server.js && node --check src/mcp/main.js && node --check src/mcp/library-app.js && node --check vite.config.js",
+    "build:mcp": "vite build",
+    "postinstall": "npm run build:mcp"
   }
 }
