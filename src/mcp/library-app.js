@@ -80,7 +80,7 @@ async function callTool(name, args) {
   }
 }
 
-app.ontoolinput = () => showMessage("جارٍ تجهيز بيانات المكتبة...");
+app.ontoolinput = () => {};
 app.ontoolresult = (response) => {
   if (response?.isError) {
     console.error("MCP tool error:", response.content);
@@ -122,7 +122,7 @@ $("query").addEventListener("keydown", (event) => {
 app.connect().then(() => {
   const context = app.getHostContext();
   if (context?.theme) document.documentElement.dataset.theme = context.theme;
-  showMessage("تم الاتصال. ننتظر بيانات الكتب...");
+  // Keep server-rendered book cards visible until the initial tool result arrives.
 }).catch((error) => {
   console.error("MCP App connection failed:", error);
   showMessage("فشل الاتصال بالمضيف. أعد فتح الواجهة.");
