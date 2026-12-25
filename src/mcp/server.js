@@ -50,14 +50,16 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function renderInitialBooks(books) {
-  if (!books.length) return '<div class="empty">لا توجد كتب منشورة حالياً.</div>';
-  return books.map((book) => {
-    const cover = book.coverUrl
-      ? `<img src="${escapeHtml(book.coverUrl)}" alt="غلاف ${escapeHtml(book.title)}" loading="lazy">`
-      : "";
-    return `<article class="item">${cover}<div class="body"><h3>${escapeHtml(book.title)}</h3><p>${escapeHtml(book.author)} · ${escapeHtml(book.category)}</p><a href="${escapeHtml(book.url)}" target="_blank" rel="noopener">افتح في المكتبة</a></div></article>`;
-  }).join("");
+let appHtmlPromise;
+
+async function getAppHtml() {
+  if (!appHtmlPromise) {
+    appHtmlPromise = readFile(APP_HTML_PATH, "utf8").catch((error) => {
+      appHtmlPromise = undefined;
+      throw error;
+    });
+  }
+  return appHtmlPromise;
 }
 
 function result(data, message = "تم.") {
@@ -185,38 +187,40 @@ export function createLibraryMcpServer() {
   registerAppResource(server, "واجهة مكتبة خديجة", APP_URI, {
     mimeType: RESOURCE_MIME_TYPE
   }, async () => {
-    const [books, events] = await Promise.all([getAllBooks(), getPublicEvents()]);
-    const categories = [...new Set(books.map((book) => text(book.category, 100)).filter(Boolean))];
-    let htmlTemplate;
+    const startedAt = performance.now();
     try {
-      htmlTemplate = await readFile(APP_HTML_PATH, "utf8");
-      console.info("[MCP_APP_RESOURCE_READ]", JSON.stringify({ uri: APP_URI, file: APP_HTML_PATH, bytes: Buffer.byteLength(htmlTemplate), externalScripts: /<script[^>]+src=/i.test(htmlTemplate), hasRoot: htmlTemplate.includes('id="content"') }));
+      // The UI resource is static. Do not wait for MongoDB here: the tool result
+      // arrives separately and is delivered to ontoolresult in the iframe.
+      const html = (await getAppHtml()).replace("__SITE_URL__", escapeHtml(SITE_URL));
+      console.info("[MCP_APP_RESOURCE_READ]", JSON.stringify({
+        uri: APP_URI,
+        bytes: Buffer.byteLength(html),
+        durationMs: Math.round(performance.now() - startedAt)
+      }));
+      return {
+        contents: [{
+          uri: APP_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: html,
+          _meta: {
+            ui: {
+              csp: {
+                resourceDomains: [new URL(SITE_URL).origin],
+                connectDomains: []
+              },
+              prefersBorder: true
+            }
+          }
+        }]
+      };
     } catch (error) {
-      console.error("[MCP_APP_RESOURCE_READ_FAILED]", JSON.stringify({ uri: APP_URI, file: APP_HTML_PATH, message: error.message }));
+      console.error("[MCP_APP_RESOURCE_READ_FAILED]", JSON.stringify({
+        uri: APP_URI,
+        file: APP_HTML_PATH,
+        message: error.message
+      }));
       throw error;
     }
-    const html = htmlTemplate
-      .replace("<!-- INITIAL_BOOK_CARDS -->", renderInitialBooks(books.slice(0, 30).map(publicBook)))
-      .replaceAll("__BOOK_COUNT__", String(books.length))
-      .replaceAll("__CATEGORY_COUNT__", String(categories.length))
-      .replaceAll("__EVENT_COUNT__", String(events.length))
-      .replace("__SITE_URL__", escapeHtml(SITE_URL));
-    return {
-      contents: [{
-        uri: APP_URI,
-        mimeType: RESOURCE_MIME_TYPE,
-        text: html,
-        _meta: {
-          ui: {
-            csp: {
-              resourceDomains: [new URL(SITE_URL).origin],
-              connectDomains: []
-            },
-            prefersBorder: true
-          }
-        }
-      }]
-    };
   });
 
   return server;
