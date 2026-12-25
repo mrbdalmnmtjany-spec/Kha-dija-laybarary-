@@ -10,7 +10,7 @@ import { connectDB } from "../config/database.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = "ui://khadija-library/library-v4.html";
-const APP_HTML_PATH = path.join(__dirname, "../../dist/mcp/src/mcp/library-app.html");
+const APP_HTML_PATH = path.join(__dirname, "../../dist/mcp/library-app.html");
 const SITE_URL = (process.env.LIBRARY_PUBLIC_URL || "https://kha-dija-vy6y.onrender.com").replace(/\/$/, "");
 
 // MCP Apps is an optional protocol extension. Explicitly advertise it so
