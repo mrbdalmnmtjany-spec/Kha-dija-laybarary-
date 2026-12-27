@@ -15,20 +15,6 @@ const interactionLimiter = rateLimit({
 });
 router.use(interactionLimiter);
 
-let indexesPromise;
-function ensureIndexes() {
-  if (!indexesPromise) {
-    indexesPromise = Promise.all([
-      getDB().collection("likes").createIndex({ bookId: 1, userId: 1 }, { unique: true }),
-      getDB().collection("ratings").createIndex({ bookId: 1, userId: 1 }, { unique: true }),
-      getDB().collection("comments").createIndex({ bookId: 1, createdAt: -1 })
-    ]).catch((error) => {
-      indexesPromise = undefined;
-      throw error;
-    });
-  }
-  return indexesPromise;
-}
 
 function validBookId(value) {
   return typeof value === "string" && ObjectId.isValid(value);
@@ -54,7 +40,6 @@ async function loadBook(req, res, next) {
       return res.status(404).json({ status: "error", message: "الكتاب غير موجود." });
     }
     req.book = book;
-    await ensureIndexes();
     next();
   } catch (error) {
     next(error);
