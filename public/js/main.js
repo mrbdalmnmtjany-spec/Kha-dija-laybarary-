@@ -289,7 +289,7 @@ async function loadBooks(account = null) {
       return;
     }
 
-    result.data.forEach(book => {
+    for (const book of result.data) {
       const card = document.createElement("article");
       card.className = "book-card";
 
@@ -370,7 +370,7 @@ card.appendChild(readLink);
       }
 
       booksContainer.appendChild(card);
-    });
+    }
 
   } catch (error) {
     console.error("Books loading error:", error);
