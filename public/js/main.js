@@ -349,6 +349,7 @@ readLink.className = "book-read";
 readLink.href = `/reader.html?id=${encodeURIComponent(book._id)}`;
 readLink.textContent = "اقرأ الكتاب";
 card.appendChild(readLink);
+      card.appendChild(await createInteractionPanel(book, account));
 
       if (book.whatsapp) {
         try {
