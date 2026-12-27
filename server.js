@@ -9,6 +9,7 @@ import authRouter from "./src/routes/auth.js";
 import { connectDB } from "./src/config/database.js";
 import booksRouter from "./src/routes/books.js";
 import eventsRouter from "./src/routes/events.js";
+import interactionsRouter from "./src/routes/interactions.js";
 import { getAllBooks } from "./src/models/Book.js";
 import { getPublicEvents } from "./src/models/Event.js";
 
@@ -60,6 +61,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api/books", booksRouter);
 app.use("/api/events", eventsRouter);
+app.use("/api/interactions", interactionsRouter);
 
 
 app.post("/api/assistant", async (req, res) => {
@@ -122,7 +124,7 @@ ${safeCatalogue}
 عدد الكتب المسجلة: ${catalogue.length}.
 المناسبات المنشورة في مكتبة خديجة (مصدرها قاعدة البيانات، ولا تشمل المسودات):
 ${safeEvents}
-عدد المناسبات المنشورة: ${eventCatalogue.length}.
+عدد المناسبات المنشورة: ${eventCatalogue.length}.`;
 
     const response = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/zai-org/glm-4.7-flash`,
