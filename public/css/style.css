@@ -1599,3 +1599,21 @@ input {
     width: 125px;
   }
 }
+
+
+/* Book interactions V2 */
+.book-interactions{border-top:1px solid var(--border);margin-top:12px;padding-top:10px;display:grid;gap:8px}
+.interaction-summary{color:var(--muted);font-size:11px;line-height:1.7;margin:0}
+.interaction-actions,.rating-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.interaction-button{border:1px solid var(--gold);border-radius:5px;padding:7px 9px;background:transparent;color:var(--green);font:inherit;font-size:11px;cursor:pointer}
+.interaction-button:hover,.interaction-button[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.interaction-button:disabled{opacity:.55;cursor:not-allowed}
+.rating-row select{min-width:0;flex:1;border:1px solid var(--border);border-radius:5px;padding:7px;background:#fffdfa;color:var(--green);font:inherit;font-size:11px}
+.interaction-login{color:var(--green);font-size:11px;text-decoration:underline}
+.book-comments{border-top:1px dashed var(--border);padding-top:9px}
+.book-comment{background:#f5f0e5;border-radius:5px;padding:8px;margin-bottom:7px;overflow-wrap:anywhere}
+.book-comment strong{color:var(--green);font-size:11px}
+.book-comment p{margin:5px 0;color:var(--text);font-size:12px;line-height:1.7}
+.comment-delete{float:left;border:0;background:transparent;color:#8b2525;font:inherit;font-size:10px;cursor:pointer}
+.comment-form{display:grid;gap:7px;margin-top:10px}
+.comment-form textarea{width:100%;resize:vertical;border:1px solid var(--border);border-radius:5px;padding:8px;background:#fffdfa;color:var(--text);font:inherit;font-size:12px}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="أرشيف المناسبات والذكريات في مكتبة خديجة.">
+  <title>المناسبات والذكريات | مكتبة خديجة</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/occasions.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-icon">❧</span><span><strong>مكتبة خديجة</strong><small>KHA DIJA LIBRARY</small></span></a>
+      <nav class="nav-links">
+        <a href="index.html#home">الرئيسية</a>
+        <a href="index.html#categories">التصنيفات</a>
+        <a href="index.html#books">المؤلفات</a>
+        <a href="occasions.html" aria-current="page">المناسبات</a>
+      </nav>
+      <div class="nav-actions"><a href="auth.html" class="login-link">تسجيل الدخول</a></div>
+    </div>
+  </header>
+  <main class="container occasions-section">
+    <div class="occasions-intro">
+      <div><span class="eyebrow">أرشيف الحكايات</span><h2>مناسبات وذكريات</h2><p>لكل لحظة جميلة مكان محفوظ بين صفحات المكتبة.</p></div>
+      <a class="text-link" href="index.html">العودة إلى المكتبة ←</a>
+    </div>
+    <div id="occasions-featured"></div>
+    <div class="occasions-mini-grid" id="occasions-mini-grid"></div>
+    <div class="occasions-archive-wrap">
+      <h2 class="archive-heading">كل المناسبات</h2>
+      <div class="occasions-archive-grid" id="occasions-list"></div>
+    </div>
+  </main>
+  <div class="occasion-detail-backdrop" id="occasion-detail-backdrop" hidden>
+    <article class="occasion-detail" role="dialog" aria-modal="true" aria-labelledby="occasion-detail-title">
+      <button class="occasion-detail-close" type="button" data-event-close aria-label="إغلاق">×</button>
+      <img data-event-image src="" alt="">
+      <div class="occasion-detail-content">
+        <span class="occasion-status" data-event-date></span>
+        <h2 id="occasion-detail-title" data-event-title></h2>
+        <p data-event-message></p>
+      </div>
+    </article>
+  </div>
+  <footer class="footer"><div class="container footer-content"><div><h2>مكتبة خديجة</h2><p>حيث تسكن الكلمات وتبدأ الحكايات.</p></div><div class="footer-links"><a href="index.html">الرئيسية</a><a href="index.html#books">المؤلفات</a></div></div><div class="copyright">© 2026 مكتبة خديجة — جميع الحقوق محفوظة.</div></footer>
+  <script src="js/occasions.js" defer></script>
+</body>
+</html>

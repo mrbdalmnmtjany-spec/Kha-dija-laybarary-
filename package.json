@@ -6,11 +6,13 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "mongodb": "^7.10.1",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "express-rate-limit": "^8.1.0"
   },
   "type": "module",
- "scripts": {
-  "start": "node server.js",
-  "check": "node --check server.js && node --check src/routes/books.js && node --check src/routes/auth.js && node --check src/models/Book.js && node --check public/js/main.js && node --check public/js/admin.js && node --check public/js/reader.js"
-}
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check src/routes/books.js && node --check src/routes/auth.js && node --check src/models/Book.js && node --check public/js/main.js && node --check public/js/admin.js && node --check public/js/reader.js && node --check src/routes/events.js && node --check src/models/Event.js && node --check public/js/occasions.js && node --check public/js/events-admin.js && node --check src/routes/interactions.js && node --check scripts/migrate-interactions.js",
+    "migrate:interactions": "node scripts/migrate-interactions.js"
+  }
 }
