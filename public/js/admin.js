@@ -98,9 +98,9 @@ pdfInput.addEventListener("change", () => {
     return;
   }
 
-  if (file.size > 30 * 1024 * 1024) {
+  if (file.size > 50 * 1024 * 1024) {
     pdfInput.value = "";
-    showMessage("حجم ملف PDF يجب ألا يتجاوز 30 ميجابايت.");
+    showMessage("حجم ملف PDF يجب ألا يتجاوز 50 ميجابايت.");
     return;
   }
 
@@ -283,8 +283,8 @@ document.getElementById("edit-book-form").addEventListener("submit", async (even
   const pdf = document.getElementById("edit-pdf").files[0];
   const cover = document.getElementById("edit-cover").files[0];
 
-  if (pdf && pdf.size > 30 * 1024 * 1024) {
-    message.textContent = "حجم ملف PDF يجب ألا يتجاوز 30MB.";
+  if (pdf && pdf.size > 50 * 1024 * 1024) {
+    message.textContent = "حجم ملف PDF يجب ألا يتجاوز 50MB.";
     return;
   }
 

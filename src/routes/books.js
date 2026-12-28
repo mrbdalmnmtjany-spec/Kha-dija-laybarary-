@@ -69,7 +69,7 @@ const upload = multer({
   storage: multer.memoryStorage(),
 
   limits: {
-    fileSize: 30 * 1024 * 1024
+    fileSize: 50 * 1024 * 1024
   },
 
   fileFilter(req, file, callback) {
